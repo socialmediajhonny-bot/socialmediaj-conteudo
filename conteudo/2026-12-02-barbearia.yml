@@ -1,0 +1,46 @@
+slug: 2026-12-02-barbearia
+data: 2026-12-02
+formato: carrossel
+serie: Erro da Semana
+palavra_chave: DIAGNÓSTICO
+legenda: |
+  Sua barbearia pode ter o melhor corte do bairro e mesmo assim perder cliente no Instagram. Salva este post e confere os 3 pontos hoje.
+
+  Comenta DIAGNÓSTICO que eu analiso o perfil da sua barbearia.
+
+  #barbeariadf #barbeariabrasilia #negociolocal #socialmediadf #metodomove
+telas:
+  - tipo: capa
+    sobretitulo: Erro da Semana · Barbearias
+    titulo: 3 erros que fazem sua barbearia perder cliente no Instagram
+    subtitulo: e como corrigir hoje
+    numero_fundo: "3"
+  - tipo: erro
+    n: 1
+    icone: catalogo
+    titulo: O perfil parece catálogo de corte
+    texto: Foto de corte sem contexto não diz quem atende, quanto custa nem como agendar.
+  - tipo: correcao
+    n: 1
+    texto: "A cada 3 fotos de corte, *1 post mostrando o atendimento*: o barbeiro, o ambiente, a experiência."
+  - tipo: erro
+    n: 2
+    icone: agenda
+    titulo: Agendar dá trabalho
+    texto: Bio sem link, Direct sem resposta, WhatsApp escondido. O cliente desiste no segundo passo.
+  - tipo: correcao
+    n: 2
+    texto: "*Link de agendamento ou WhatsApp* com mensagem pronta na bio, e resposta automática no Direct."
+  - tipo: erro
+    n: 3
+    icone: local
+    titulo: Ninguém sabe onde fica
+    texto: Sem localização nos posts, sem bairro na bio, sem Google Maps atualizado.
+  - tipo: correcao
+    n: 3
+    texto: "Bairro na bio, localização em todo post e *Perfil da Empresa no Google* com fotos e horários."
+  - tipo: chamada
+    sobretitulo: Diagnóstico gratuito
+    titulo: Quer que eu olhe o perfil da sua barbearia?
+    texto: Comenta a palavra abaixo que eu te mando 3 ajustes, de graça.
+    palavra: DIAGNÓSTICO
