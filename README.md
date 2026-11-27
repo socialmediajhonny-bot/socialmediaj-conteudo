@@ -5,13 +5,14 @@ Artes do Instagram [@socialmediaj](https://www.instagram.com/socialmediaj/) gera
 ## Como funciona
 
 1. Cada post tem um arquivo de textos em `conteudo/` (`AAAA-MM-DD-tema.yml`), com a legenda e as telas.
-2. O gerador transforma esse arquivo em artes prontas:
+2. As fotos do post (geradas no ChatGPT) ficam em `imagens/<slug>/`, em JPG. Se uma foto faltar, o gerador desenha o quadro no lugar.
+3. O gerador transforma esse arquivo em artes prontas:
 
    ```
    python gerador/gerar.py conteudo/2026-12-02-barbearia.yml
    ```
 
-3. O resultado fica em `saida/<slug>/`: um PNG por tela (1080 × 1350), `carrossel.pdf` para importar no Canva e `previa.png` com todas as telas.
+4. O resultado fica em `saida/<slug>/`: um PNG por tela (1080 × 1350), `carrossel.pdf` para importar no Canva e `previa.png` com todas as telas. Se a capa tiver uma alternativa, ela sai em `01-opcao-b.png`.
 
 ## Identidade visual (paleta JL)
 
@@ -19,18 +20,30 @@ Artes do Instagram [@socialmediaj](https://www.instagram.com/socialmediaj/) gera
 | --- | --- |
 | Fundo escuro | `#0F1E33` (azul-marinho) |
 | Fundo claro | `#F2F3F5` |
-| Destaque em fundo claro | `#2F6BEA` |
+| Destaque | `#2F6BEA` (caixa azul com texto branco) |
 | Destaque em fundo escuro | `#8DB2FF` |
+| Erro (marcas à caneta, carimbo) | `#FF4D4F` |
 | Texto secundário | `#4A5565` e `#B9C1CC` (prata) |
 
-Títulos em Lora; textos em Inter. Pouca caixa-alta, nada de cores sobrando.
+- Títulos em Inter Display Black, grandes, com a palavra-chave marcada entre `[colchetes]` no YAML.
+- Textos em Inter; Lora itálico só em detalhes (subtítulo da capa).
+- Anotações "à mão" em Caveat (`fontes/`, licença OFL): círculos, setas e notas.
+- Erro em fundo escuro com marcas vermelhas; "Faça assim" em fundo claro com marcas azuis.
+- Toda tela de app é fictícia (@suabarbearia) e leva a etiqueta "exemplo fictício".
 
 ## Tipos de tela
 
-- `capa`: sobretítulo, título, subtítulo e numeral grande de fundo (opcional).
-- `erro`: número, ícone (`catalogo`, `agenda`, `local`), título e texto.
-- `correcao`: texto com destaque marcado entre `*asteriscos*`.
-- `chamada`: título, texto e a palavra-chave dentro de uma caixa de comentário.
+- `capa`: `rotulo`, `titulo`, `subtitulo` e `estilo`:
+  - `celular`: perfil desenhado num celular, com os erros circulados;
+  - `foto`: foto de fundo (`foto: nome-do-arquivo`, sem `.jpg`);
+  - `foto_celular`: os dois.
+
+  Com `alternativa`, o gerador faz uma segunda versão da capa para comparar.
+- `erro` e `correcao`: `n`, `titulo`, `texto` e `exemplo`, que é a tela de app desenhada:
+  - `grade_catalogo`, `grade_variada`;
+  - `direct_sem_resposta`, `bio_com_link`;
+  - `busca_maps`, `ficha_google`.
+- `chamada`: `rotulo`, `titulo`, `texto`, `palavra` (vai na caixa de comentário) e `ganhos` (lista com check).
 
 ## Dependências
 
@@ -38,7 +51,7 @@ Títulos em Lora; textos em Inter. Pouca caixa-alta, nada de cores sobrando.
 pip install -r requirements.txt
 ```
 
-O gerador usa o Google Chrome instalado em `/usr/bin/google-chrome` e as fontes Lora e Inter instaladas no sistema.
+O gerador usa o Google Chrome instalado em `/usr/bin/google-chrome`, as fontes Inter, Inter Display, Lora e Noto Color Emoji instaladas no sistema e a Caveat da pasta `fontes/`.
 
 ## Regra de privacidade
 

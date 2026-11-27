@@ -2,6 +2,7 @@ slug: 2026-12-02-barbearia
 data: 2026-12-02
 formato: carrossel
 serie: Erro da Semana
+nicho: Barbearias
 palavra_chave: DIAGNÓSTICO
 legenda: |
   Sua barbearia pode ter o melhor corte do bairro e mesmo assim perder cliente no Instagram. Salva este post e confere os 3 pontos hoje.
@@ -11,36 +12,49 @@ legenda: |
   #barbeariadf #barbeariabrasilia #negociolocal #socialmediadf #metodomove
 telas:
   - tipo: capa
-    sobretitulo: Erro da Semana · Barbearias
-    titulo: 3 erros que fazem sua barbearia perder cliente no Instagram
-    subtitulo: e como corrigir hoje
-    numero_fundo: "3"
+    rotulo: Erro da Semana · Barbearias
+    titulo: "3 erros no Instagram que deixam sua [cadeira vazia]"
+    subtitulo: e como corrigir hoje, sem gastar nada
+    estilo: foto
+    foto: capa-cadeira
+    alternativa:
+      estilo: foto_celular
   - tipo: erro
     n: 1
-    icone: catalogo
-    titulo: O perfil parece catálogo de corte
+    titulo: Seu perfil parece catálogo de corte
     texto: Foto de corte sem contexto não diz quem atende, quanto custa nem como agendar.
+    exemplo: grade_catalogo
   - tipo: correcao
     n: 1
-    texto: "A cada 3 fotos de corte, *1 post mostrando o atendimento*: o barbeiro, o ambiente, a experiência."
+    titulo: "A cada 3 cortes, [1 post do atendimento]"
+    texto: O barbeiro, o ambiente, o antes e depois, o preço. É isso que faz o cliente escolher você.
+    exemplo: grade_variada
   - tipo: erro
     n: 2
-    icone: agenda
     titulo: Agendar dá trabalho
-    texto: Bio sem link, Direct sem resposta, WhatsApp escondido. O cliente desiste no segundo passo.
+    texto: Bio sem link e Direct sem resposta. O cliente desiste no segundo passo.
+    exemplo: direct_sem_resposta
   - tipo: correcao
     n: 2
-    texto: "*Link de agendamento ou WhatsApp* com mensagem pronta na bio, e resposta automática no Direct."
+    titulo: "Link na bio e [resposta automática]"
+    texto: O cliente agenda sozinho, a qualquer hora, sem esperar você largar a máquina.
+    exemplo: bio_com_link
   - tipo: erro
     n: 3
-    icone: local
     titulo: Ninguém sabe onde fica
-    texto: Sem localização nos posts, sem bairro na bio, sem Google Maps atualizado.
+    texto: Sem bairro na bio, sem localização nos posts e fora do Google Maps.
+    exemplo: busca_maps
   - tipo: correcao
     n: 3
-    texto: "Bairro na bio, localização em todo post e *Perfil da Empresa no Google* com fotos e horários."
+    titulo: "Endereço na bio, no post e [no Google]"
+    texto: Bairro na bio, localização em todo post e o Perfil da Empresa no Google com fotos e horário.
+    exemplo: ficha_google
   - tipo: chamada
-    sobretitulo: Diagnóstico gratuito
+    rotulo: Diagnóstico gratuito
     titulo: Quer que eu olhe o perfil da sua barbearia?
-    texto: Comenta a palavra abaixo que eu te mando 3 ajustes, de graça.
+    texto: Comenta a palavra abaixo e eu te mando a análise no Direct.
     palavra: DIAGNÓSTICO
+    ganhos:
+      - 3 ajustes para o seu perfil
+      - em até 24 horas
+      - sem custo

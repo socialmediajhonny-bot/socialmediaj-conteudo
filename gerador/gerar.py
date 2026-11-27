@@ -1,12 +1,17 @@
-"""Gerador de artes do @socialmediaj.
+"""Gerador de artes do @socialmediaj (v2).
 
 Lê um arquivo YAML de conteudo/ e gera, em saida/<slug>/:
   - um PNG por tela (1080 x 1350, padrão de carrossel do Instagram);
   - carrossel.pdf, com uma página por tela, para importar no Canva;
   - previa.png, uma grade com todas as telas.
 
-Identidade (paleta JL): azul-marinho, branco, cinza, prata e um azul de destaque.
-Títulos em Lora, textos em Inter.
+Identidade (paleta JL): azul-marinho, claro, azul de destaque e prata.
+Títulos em Inter Display Black, apoio em Lora itálico, anotações "à mão" em Caveat.
+
+Cada tela interna traz um "exemplo": uma tela de app desenhada em HTML (grade de posts,
+Direct, bio, busca no Maps, ficha no Google). Tudo é fictício (@suabarbearia).
+Elementos com data-circulo ganham um círculo feito à caneta; notas com data-seta ganham
+uma seta até o alvo. Os dois são desenhados no navegador, depois que a página monta.
 
 Uso:
     python gerador/gerar.py conteudo/2026-12-02-barbearia.yml
@@ -18,16 +23,17 @@ import base64
 import html
 import io
 import pathlib
+import random
 import re
 import sys
 
 import yaml
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 from playwright.async_api import async_playwright
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 CHROME = "/usr/bin/google-chrome"
-LORA = "/usr/share/fonts/truetype/google-fonts/Lora-Variable.ttf"
+FONTE_MAO = RAIZ / "fontes" / "Caveat-Variable.ttf"
 
 LARGURA, ALTURA = 1080, 1350
 
@@ -37,145 +43,630 @@ ACCENT = "#2F6BEA"
 ACCENT_ON_NAVY = "#8DB2FF"
 SILVER = "#B9C1CC"
 MUTED = "#4A5565"
+RED = "#FF4D4F"
 
-TRACO = 'fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"'
-ICONES = {
-    "catalogo": f'<svg viewBox="0 0 120 120" {TRACO} stroke="{NAVY}"><rect x="14" y="14" width="40" height="40" rx="6"/><rect x="66" y="14" width="40" height="40" rx="6"/><rect x="14" y="66" width="40" height="40" rx="6"/><rect x="66" y="66" width="40" height="40" rx="6"/></svg>',
-    "agenda": f'<svg viewBox="0 0 120 120" {TRACO} stroke="{NAVY}"><rect x="14" y="22" width="92" height="84" rx="10"/><line x1="14" y1="46" x2="106" y2="46"/><line x1="38" y1="12" x2="38" y2="30"/><line x1="82" y1="12" x2="82" y2="30"/><line x1="46" y1="62" x2="74" y2="90"/><line x1="74" y1="62" x2="46" y2="90"/></svg>',
-    "local": f'<svg viewBox="0 0 120 120" {TRACO} stroke="{NAVY}"><path d="M60 110 C60 110 22 70 22 46 a38 38 0 0 1 76 0 c0 24 -38 64 -38 64z"/><path d="M50 38 a10 10 0 1 1 14 9 c-3 2 -4 4 -4 8"/><circle cx="60" cy="66" r="1.5" fill="{NAVY}"/></svg>',
-    "check": f'<svg viewBox="0 0 120 120" {TRACO} stroke="{ACCENT_ON_NAVY}"><circle cx="60" cy="60" r="46"/><path d="M38 61 l15 15 l30 -32"/></svg>',
-}
-
-CSS = f"""
-@page {{ size: {LARGURA}px {ALTURA}px; margin: 0; }}
-* {{ margin: 0; padding: 0; box-sizing: border-box; }}
-html, body {{ width: {LARGURA}px; }}
-body {{ font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }}
-.slide {{ position: relative; width: {LARGURA}px; height: {ALTURA}px; overflow: hidden; break-after: page; }}
-.navy {{ background: {NAVY}; color: #fff; }}
-.light {{ background: {LIGHT}; color: {NAVY}; }}
-.eyebrow {{ font-size: 30px; font-weight: 500; }}
-.navy .eyebrow {{ color: {ACCENT_ON_NAVY}; }}
-.light .eyebrow {{ color: {ACCENT}; }}
-em {{ font-style: normal; }}
-.navy em {{ color: {ACCENT_ON_NAVY}; }}
-.light em {{ color: {ACCENT}; }}
-.rule {{ position: absolute; left: 96px; right: 96px; bottom: 150px; height: 2px; }}
-.navy .rule {{ background: #2C3A4F; }}
-.light .rule {{ background: #DADDE2; }}
-.footer {{ position: absolute; left: 96px; right: 96px; bottom: 92px; display: flex;
-          justify-content: space-between; font-size: 26px; font-weight: 500; }}
-.navy .footer {{ color: {SILVER}; }}
-.light .footer {{ color: {MUTED}; }}
-
-.cover-big {{ position: absolute; right: -40px; bottom: 175px; height: 660px; }}
-.cover-wrap {{ position: absolute; left: 96px; right: 96px; top: 150px; }}
-.cover-wrap h1 {{ font-family: 'Lora', serif; font-weight: 600; font-size: 100px; line-height: 1.06;
-                 letter-spacing: -0.01em; margin-top: 44px; max-width: 880px; }}
-.cover-wrap .sub {{ font-size: 40px; color: {SILVER}; margin-top: 44px; }}
-
-.err-num {{ position: absolute; left: 88px; top: 96px; font-family: 'Lora', serif; font-weight: 700;
-           font-size: 300px; line-height: 1; color: {ACCENT}; }}
-.err-icon {{ position: absolute; right: 96px; top: 150px; width: 150px; height: 150px; }}
-.err-wrap {{ position: absolute; left: 96px; right: 96px; top: 430px; bottom: 170px;
-             display: flex; flex-direction: column; justify-content: center; }}
-.err-wrap h2 {{ font-family: 'Lora', serif; font-weight: 600; font-size: 92px; line-height: 1.06;
-               letter-spacing: -0.01em; margin-top: 28px; }}
-.err-wrap p {{ font-size: 46px; line-height: 1.42; color: {MUTED}; margin-top: 48px; max-width: 880px; }}
-
-.fix-wrap {{ position: absolute; left: 96px; right: 96px; top: 110px; bottom: 170px;
-             display: flex; flex-direction: column; justify-content: center; }}
-.fix-icon {{ width: 130px; height: 130px; margin-bottom: 56px; }}
-.fix-wrap h2 {{ font-family: 'Lora', serif; font-weight: 500; font-size: 82px; line-height: 1.16; margin-top: 36px; }}
-
-.cta-wrap {{ position: absolute; left: 96px; right: 96px; top: 110px; bottom: 170px;
-             display: flex; flex-direction: column; justify-content: center; }}
-.cta-wrap h2 {{ font-family: 'Lora', serif; font-weight: 600; font-size: 100px; line-height: 1.06; margin-top: 40px; }}
-.cta-wrap p {{ font-size: 42px; line-height: 1.42; color: {SILVER}; margin-top: 44px; max-width: 860px; }}
-.comment {{ margin-top: 80px; display: flex; align-items: center; gap: 28px; background: #fff; color: {NAVY};
-           border-radius: 999px; padding: 26px 36px; width: 820px; }}
-.comment .avatar {{ width: 64px; height: 64px; border-radius: 50%; background: {SILVER}; flex: none; }}
-.comment .kw {{ font-size: 44px; font-weight: 700; letter-spacing: 0.02em; color: {ACCENT}; flex: 1; }}
-.comment .send {{ font-size: 32px; font-weight: 600; color: {ACCENT}; }}
-"""
-
-CURTAS = re.compile(r"(?<![\w&])(\w{1,2}) (?=\S)")
+IMAGENS = RAIZ / "imagens"
+PASTA_FOTOS: pathlib.Path | None = None
+_FOTOS: dict[str, str] = {}
 
 
-def tipografia(texto: str, titulo: bool = False) -> str:
-    """Escapa o texto, troca *trecho* por destaque e evita palavra sozinha na linha."""
-    t = html.escape(str(texto).strip())
-    t = re.sub(r"\*(.+?)\*", r"<em>\1</em>", t)
-    if titulo:
-        # palavra final curta não fica sozinha na última linha
-        partes = t.rsplit(" ", 1)
-        ultima = re.sub(r"<[^>]+>", "", partes[-1])
-        if len(partes) == 2 and len(ultima) <= 8 and len(t.split(" ")) >= 3:
-            t = partes[0] + " " + partes[1]
-    # artigos e preposições de até 2 letras grudam na palavra seguinte
-    t = CURTAS.sub(lambda m: m.group(1) + " ", t)
-    return t
+def foto(nome: str | None) -> str | None:
+    """Foto imagens/<slug>/<nome>.jpg como data URI, ou None se não houver (o desenho entra no lugar)."""
+    if not nome or PASTA_FOTOS is None:
+        return None
+    caminho = PASTA_FOTOS / f"{nome}.jpg"
+    if not caminho.exists():
+        return None
+    if nome not in _FOTOS:
+        _FOTOS[nome] = "data:image/jpeg;base64," + base64.b64encode(caminho.read_bytes()).decode()
+    return _FOTOS[nome]
 
 
-def numero_contornado(numero: str) -> str:
-    """Desenha o numeral grande da capa como imagem (vira imagem também no PDF do Canva)."""
-    fonte = ImageFont.truetype(LORA, 900)
-    try:
-        fonte.set_variation_by_name("Bold")
-    except Exception:
-        pass
-    esq, topo, dir_, base = fonte.getbbox(numero, stroke_width=4)
-    img = Image.new("RGBA", (dir_ - esq + 20, base - topo + 20), (0, 0, 0, 0))
-    ImageDraw.Draw(img).text((10 - esq, 10 - topo), numero, font=fonte, fill=(0, 0, 0, 0),
-                             stroke_width=4, stroke_fill=(141, 178, 255, 70))
+# ---------------------------------------------------------------- recursos
+
+def ruido(claro: bool) -> str:
+    """Textura de grão em PNG (data URI), para tirar a cara de fundo chapado."""
+    rnd = random.Random(7)
+    img = Image.new("RGBA", (180, 180))
+    px = img.load()
+    for y in range(180):
+        for x in range(180):
+            v = rnd.randint(0, 255)
+            px[x, y] = (0, 0, 0, int(v * 0.045)) if claro else (255, 255, 255, int(v * 0.05))
     buf = io.BytesIO()
-    img.save(buf, format="PNG")
+    img.save(buf, "PNG")
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
-def rodape(i: int, total: int, esquerda: str = "@socialmediaj", direita: str | None = None) -> str:
-    direita = direita or f"{i}/{total}"
-    return f'<div class="rule"></div><div class="footer"><span>{esquerda}</span><span>{direita}</span></div>'
+def svg(paths: str, sw: float = 4) -> str:
+    return (f'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="{sw}" '
+            f'stroke-linecap="round" stroke-linejoin="round">{paths}</svg>')
+
+
+IC = {
+    "tesoura": svg('<circle cx="19" cy="47" r="8"/><circle cx="45" cy="47" r="8"/><path d="M24 41 L46 9"/><path d="M40 41 L18 9"/>'),
+    "maquina": svg('<rect x="21" y="18" width="22" height="38" rx="8"/><path d="M21 27 h22"/><path d="M23 10 v8 M28 10 v8 M32 10 v8 M36 10 v8 M41 10 v8"/>'),
+    "pessoa": svg('<circle cx="32" cy="22" r="10"/><path d="M13 55 c2-11 9-17 19-17 s17 6 19 17"/>'),
+    "cadeira": svg('<path d="M22 8 h20 v20 h-20z"/><path d="M15 28 h34 v9 h-34z"/><path d="M15 28 v-7 M49 28 v-7"/><path d="M32 37 v13"/><path d="M21 55 h22"/>'),
+    "estrela": svg('<path d="M32 8 l7.2 14.6 16.1 2.3 -11.6 11.4 2.7 16 -14.4 -7.6 -14.4 7.6 2.7 -16 -11.6 -11.4 16.1 -2.3z"/>'),
+    "agenda": svg('<rect x="10" y="14" width="44" height="40" rx="6"/><path d="M10 26 h44 M22 8 v10 M42 8 v10"/><path d="M22 39 l6 6 12 -12"/>'),
+    "telefone": svg('<path d="M22 10 l7 1 4 11 -6 5 c3 7 8 12 15 15 l5 -6 11 4 1 7 c0 4-3 7-7 7 C31 54 10 33 10 18 c0-4 3-8 8-8z"/>'),
+    "rota": svg('<path d="M32 5 L59 32 L32 59 L5 32 Z"/><path d="M24 40 v-9 h15 M33 24 l7 7 -7 7"/>'),
+    "globo": svg('<circle cx="32" cy="32" r="23"/><path d="M9 32 h46 M32 9 c-9 8-9 38 0 46 M32 9 c9 8 9 38 0 46"/>'),
+    "check": svg('<path d="M13 33 l12 12 l26 -27"/>', sw=7),
+    "xis": svg('<path d="M18 18 L46 46 M46 18 L18 46"/>', sw=7),
+    "voltar": svg('<path d="M38 12 L18 32 L38 52"/>', sw=5),
+    "grade": svg('<rect x="10" y="10" width="44" height="44" rx="5"/><path d="M10 25 h44 M10 39 h44 M25 10 v44 M39 10 v44"/>'),
+    "reels": svg('<rect x="10" y="10" width="44" height="44" rx="11"/><path d="M10 23 h44 M23 10 l7 13 M37 10 l7 13"/><path d="M28 31 v13 l11 -6.5z"/>'),
+    "marcado": svg('<rect x="12" y="12" width="40" height="40" rx="7"/><circle cx="32" cy="28" r="7"/><path d="M20 50 c3-7 7-10 12-10 s9 3 12 10"/>'),
+    "lupa": svg('<circle cx="28" cy="28" r="15"/><path d="M39 39 L54 54"/>', sw=5),
+    "mais": svg('<circle cx="14" cy="32" r="3.5" fill="currentColor"/><circle cx="32" cy="32" r="3.5" fill="currentColor"/><circle cx="50" cy="32" r="3.5" fill="currentColor"/>'),
+    "camera": svg('<rect x="8" y="18" width="48" height="34" rx="7"/><circle cx="32" cy="35" r="10"/><path d="M22 18 l4-7 h12 l4 7"/>', sw=5),
+}
+
+TONS = {
+    "quente": "radial-gradient(circle at 28% 22%, rgba(255,196,128,.42), rgba(255,196,128,0) 58%), linear-gradient(155deg, #4b3527 0%, #1c1410 100%)",
+    "quente2": "radial-gradient(circle at 72% 30%, rgba(255,180,110,.36), rgba(255,180,110,0) 55%), linear-gradient(200deg, #3d2b20 0%, #17110d 100%)",
+    "azul": f"radial-gradient(circle at 70% 20%, rgba(141,178,255,.6), rgba(141,178,255,0) 60%), linear-gradient(160deg, {ACCENT} 0%, #163a8c 100%)",
+    "navy": f"radial-gradient(circle at 30% 20%, rgba(141,178,255,.25), rgba(141,178,255,0) 60%), linear-gradient(160deg, #1f375c 0%, {NAVY} 100%)",
+    "dourado": "radial-gradient(circle at 30% 25%, rgba(255,230,160,.55), rgba(255,230,160,0) 60%), linear-gradient(160deg, #a77b3c 0%, #4a3318 100%)",
+}
+
+CURTAS = re.compile(r"(?<![\w&;])(\w{1,2}) (?=\S)")
+
+
+def texto(t: str, titulo: bool = False) -> str:
+    """Escapa o texto, transforma [trecho] em destaque e cola palavras curtas na seguinte.
+
+    Em títulos, a última palavra curta vai junto com a anterior, para não ficar sozinha na linha.
+    """
+    s = html.escape(str(t).strip())
+    s = re.sub(r"\[(.+?)\]", r"<mark>\1</mark>", s)
+    if titulo:
+        partes = s.split(" ")
+        if len(partes) >= 3 and len(re.sub(r"<[^>]+>", "", partes[-1])) <= 6:
+            s = " ".join(partes[:-2]) + " " + partes[-2] + "\u00a0" + partes[-1]
+    return CURTAS.sub(lambda m: m.group(1) + "\u00a0", s)
+
+
+# ---------------------------------------------------------------- peças de app (fictícias)
+
+def bloco(icone: str, tom: str, rotulo: str | None = None, id_: str | None = None,
+          circulo: str | None = None, miolo: str | None = None, imagem: str | None = None) -> str:
+    ida = f' id="{id_}"' if id_ else ""
+    cir = f' data-circulo="{circulo}" data-pad="10"' if circulo else ""
+    rot = f'<span class="rot">{html.escape(rotulo)}</span>' if rotulo else ""
+    url = foto(imagem)
+    if url:
+        return f'<div class="bloco com-foto"{ida}{cir} style="background:#1c1410 url({url}) center/cover">{rot}</div>'
+    dentro = miolo if miolo is not None else IC[icone]
+    return f'<div class="bloco"{ida}{cir} style="background:{TONS[tom]}">{dentro}{rot}</div>'
+
+
+def bloco_antes_depois(antes: str | None = None, depois: str | None = None) -> str:
+    ua, ud = foto(antes), foto(depois)
+    if ua and ud:
+        return (f'<div class="bloco ad com-foto"><div class="a" style="background:#1c1410 url({ua}) center/cover">'
+                f'<span class="rot">antes</span></div><div class="d" style="background:#1c1410 url({ud}) center/cover">'
+                '<span class="rot">depois</span></div></div>')
+    return (f'<div class="bloco ad"><div class="a">{IC["pessoa"]}<span class="rot">antes</span></div>'
+            f'<div class="d">{IC["pessoa"]}<span class="rot">depois</span></div></div>')
+
+
+def avatar(classe: str = "avatar") -> str:
+    return f'<div class="{classe}"><div>{IC["tesoura"]}</div></div>'
+
+
+def status_bar() -> str:
+    icones = ('<svg viewBox="0 0 72 16" height="15" fill="#0B0F16">'
+              '<rect x="0" y="10" width="4" height="6" rx="1"/><rect x="6" y="7" width="4" height="9" rx="1"/>'
+              '<rect x="12" y="4" width="4" height="12" rx="1"/><rect x="18" y="1" width="4" height="15" rx="1"/>'
+              '<path d="M29 6 a13 13 0 0 1 18 0 l-2.2 2.3 a10 10 0 0 0 -13.6 0z M33 10 a7 7 0 0 1 10 0 l-5 5z"/>'
+              '<rect x="51" y="2" width="17" height="12" rx="3" fill="none" stroke="#0B0F16" stroke-width="1.6"/>'
+              '<rect x="53" y="4" width="11" height="8" rx="1.5"/><rect x="69" y="6" width="2.5" height="4" rx="1"/></svg>')
+    return f'<div class="ig-status"><span>18:40</span>{icones}</div>'
+
+
+def abas() -> str:
+    return f'<div class="ig-tabs"><span class="on">{IC["grade"]}</span><span>{IC["reels"]}</span><span>{IC["marcado"]}</span></div>'
+
+
+def cabecalho_perfil() -> str:
+    return (f'<div class="ig-head">{avatar()}<div class="ig-stats">'
+            '<div><b>128</b><span>publicações</span></div><div><b>312</b><span>seguidores</span></div>'
+            '<div><b>180</b><span>seguindo</span></div></div></div>')
+
+
+def celular(conteudo: str) -> str:
+    return f'<div class="celular"><div class="tela">{conteudo}</div></div>'
+
+
+def perfil_capa() -> str:
+    cortes = [bloco("tesoura" if k % 2 == 0 else "maquina", "quente" if k % 3 else "quente2", imagem=f"cortes-{k + 1}")
+              for k in range(9)]
+    return ('<div class="ig">' + status_bar()
+            + f'<div class="ig-nav"><span class="ic">{IC["voltar"]}</span><b>suabarbearia</b><span class="ic">{IC["mais"]}</span></div>'
+            + cabecalho_perfil()
+            + '<div class="ig-bio"><b>Sua Barbearia</b><span class="cat">Barbearia</span>'
+            '<span>✂️ Cortes masculinos</span>'
+            '<span class="linha-alvo" id="bio-capa" data-circulo="#FF4D4F" data-pad="8" data-pady="0">Agende pelo direct</span></div>'
+            '<div class="ig-btns"><span class="azul">Seguir</span><span>Mensagem</span></div>'
+            + abas()
+            + f'<div class="ig-grid" id="linha1" data-circulo="#FF4D4F" data-pad="10" data-pady="4">{"".join(cortes[:3])}</div>'
+            + f'<div class="ig-grid">{"".join(cortes[3:])}</div></div>')
+
+
+def grade_catalogo(s: dict) -> str:
+    rotulo = None if foto("cortes-1") else "corte"
+    cortes = "".join(bloco("tesoura" if k % 2 == 0 else "maquina", "quente" if k % 3 else "quente2", rotulo,
+                           imagem=f"cortes-{k + 1}") for k in range(9))
+    return (f'<div class="solto" style="left:72px;top:20px"><div class="card" style="width:470px;zoom:1.42">'
+            f'{abas()}<div class="ig-grid" id="g1">{cortes}</div></div></div>'
+            '<div class="carimbo" style="left:170px;top:300px">Catálogo</div>'
+            '<div class="nota vermelha" style="left:800px;top:70px;transform:rotate(-5deg)" '
+            'data-seta="#g1" data-de="baixo" data-ate="dir">9 fotos<br>iguais.<br>E você?</div>')
+
+
+def grade_variada(s: dict) -> str:
+    azul = "#2F6BEA"
+    tiles = [
+        bloco("pessoa", "azul", "o barbeiro", id_="t-barbeiro", circulo=azul, imagem="barbearia-1"),
+        bloco("tesoura", "quente", "corte", imagem="cortes-2"),
+        bloco_antes_depois("barbearia-2", "cortes-5"),
+        bloco("cadeira", "quente2", "o ambiente", id_="t-ambiente", circulo=azul, imagem="barbearia-3"),
+        bloco("", "navy", "preço", miolo='<span class="preco">R$</span>'),
+        bloco("maquina", "quente", "corte", imagem="cortes-3"),
+        bloco("estrela", "dourado", "depoimento", imagem="barbearia-4"),
+        bloco("tesoura", "quente2", "corte", imagem="cortes-7"),
+        bloco("agenda", "azul", "agenda"),
+    ]
+    return (f'<div class="solto" style="left:350px;top:20px"><div class="card" style="width:470px;zoom:1.4">'
+            f'{abas()}<div class="ig-grid">{"".join(tiles)}</div></div></div>'
+            '<div class="nota azul" style="left:72px;top:96px;transform:rotate(-4deg)" '
+            'data-seta="#t-barbeiro" data-de="baixo" data-ate="esq">1 em cada 3<br>mostra quem<br>atende</div>')
+
+
+def direct_sem_resposta(s: dict) -> str:
+    return ('<div class="solto" style="left:72px;top:20px"><div class="card dm" style="width:470px;zoom:1.6">'
+            f'<div class="dm-topo"><span class="ic">{IC["voltar"]}</span>{avatar("mini")}'
+            '<div class="dm-nome"><b>suabarbearia</b><small>Ativo há 2 dias</small></div></div>'
+            '<div class="dm-corpo"><div class="dm-hora">Ontem, 10:12</div>'
+            '<div class="bolha eu">Oi! Tem horário hoje às 18h?</div>'
+            '<div class="bolha eu">Quanto tá o corte + barba?</div>'
+            '<div class="dm-hora">Hoje, 09:03</div>'
+            '<div class="bolha eu">Alguém? 😕</div>'
+            '<div class="dm-visto" id="visto">Visto</div></div>'
+            f'<div class="dm-campo"><span class="cam">{IC["camera"]}</span><span>Mensagem...</span></div></div></div>'
+            '<div class="carimbo menor" style="left:96px;top:500px">Sem resposta</div>'
+            '<div class="nota vermelha" style="left:640px;top:700px;transform:rotate(-4deg)" '
+            'data-seta="#visto" data-de="cima" data-ate="baixo">foi pra barbearia<br>do lado</div>')
+
+
+def bio_com_link(s: dict) -> str:
+    azul = "#2F6BEA"
+    return ('<div class="solto" style="left:300px;top:20px"><div class="card" style="width:470px;zoom:1.5">'
+            f'<div class="perfil-mini">{avatar("avatar pequeno")}<div><b>suabarbearia</b><span>Sua Barbearia · Barbearia</span></div></div>'
+            '<div class="ig-bio"><span>✂️ Corte, barba e sobrancelha</span><span>⏰ Seg a sáb · 9h às 20h</span>'
+            f'<span class="link linha-alvo" id="link-bio" data-circulo="{azul}" data-pad="14" data-pady="3">🔗 seu-link-de-agendamento</span></div>'
+            f'<div class="ig-btns"><span class="azul">Seguir</span><span>Mensagem</span>'
+            f'<span class="agendar" id="btn-agendar" data-circulo="{azul}" data-pad="10">Agendar</span></div></div></div>'
+            '<div class="solto" style="left:72px;top:392px"><div class="card dm auto" style="width:430px;zoom:1.38">'
+            '<div class="dm-corpo"><span class="dm-etiqueta">Resposta automática</span>'
+            '<div class="bolha ela" id="auto">Oi! 👋 Para agendar seu horário, é só tocar no link:</div>'
+            '<div class="bolha ela link">seu-link-de-agendamento</div></div></div></div>'
+            '<div class="nota azul" style="left:72px;top:30px;transform:rotate(-4deg)" '
+            'data-seta="#link-bio" data-de="baixo" data-ate="esq">o cliente<br>agenda<br>sozinho</div>'
+            '<div class="nota azul" style="left:730px;top:420px;transform:rotate(-4deg)" '
+            'data-seta="#auto" data-de="esq" data-ate="dir">responde<br>até de<br>madrugada</div>')
+
+
+MAPA = ('<svg viewBox="0 0 470 118" width="470" height="96" preserveAspectRatio="none">'
+        '<rect width="470" height="118" fill="#E8EEF3"/>'
+        '<rect x="18" y="12" width="96" height="44" rx="10" fill="#CDE8C9"/>'
+        '<path d="M375 0 C395 40 428 60 470 66" stroke="#BFD8F5" stroke-width="16" fill="none"/>'
+        '<path d="M0 82 C120 62 210 102 470 72" stroke="#fff" stroke-width="11" fill="none"/>'
+        '<path d="M150 0 L188 118" stroke="#fff" stroke-width="8"/><path d="M330 0 L302 118" stroke="#fff" stroke-width="7"/>'
+        '<g fill="#EA4335" stroke="#B31412" stroke-width="1.2">'
+        '<path d="M96 66 c0-8 6-14 13-14 s13 6 13 14 c0 10-13 22-13 22 s-13-12-13-22z"/>'
+        '<path d="M236 40 c0-8 6-14 13-14 s13 6 13 14 c0 10-13 22-13 22 s-13-12-13-22z"/>'
+        '<path d="M372 76 c0-8 6-14 13-14 s13 6 13 14 c0 10-13 22-13 22 s-13-12-13-22z"/></g>'
+        '<g fill="#fff"><circle cx="109" cy="66" r="4.5"/><circle cx="249" cy="40" r="4.5"/><circle cx="385" cy="76" r="4.5"/></g></svg>')
+
+
+def busca_maps(s: dict) -> str:
+    itens = [("Barbearia A", "4,8", "212", "450 m", "quente", "barbearia-9"),
+             ("Barbearia B", "4,9", "301", "1,2 km", "quente2", "barbearia-8")]
+
+    def miniatura(tom: str, imagem: str) -> str:
+        url = foto(imagem)
+        return f"#1c1410 url({url}) center/cover" if url else TONS[tom]
+
+    linhas = "".join(
+        f'<div class="res"><div class="foto" style="background:{miniatura(tom, img)}"></div><div>'
+        f'<b>{nome}</b><div class="av-g">{nota} <span class="estrelas">★★★★★</span> ({qtd}) · {dist}</div>'
+        '<div class="aberto">Aberto <span>· Fecha às 20:00</span></div></div></div>'
+        for nome, nota, qtd, dist, tom, img in itens)
+    return ('<div class="solto" style="left:72px;top:20px"><div class="card maps" style="width:470px;zoom:1.4">'
+            f'<div class="busca"><span class="ic">{IC["lupa"]}</span>barbearia perto de mim</div>'
+            f'<div class="mapa">{MAPA}</div>{linhas}'
+            '<div class="res vazio" id="vazio"><div class="foto"></div><div><b>Sua Barbearia</b>'
+            '<div class="av-g">não aparece na busca</div></div></div></div></div>'
+            '<div class="nota vermelha" style="left:800px;top:300px;transform:rotate(-5deg)" '
+            'data-seta="#vazio" data-de="baixo" data-ate="dir">cadê<br>você?</div>')
+
+
+def foto_google(imagem: str, tom: str, icone: str) -> str:
+    url = foto(imagem)
+    if url:
+        return f'<div style="background:#1c1410 url({url}) center/cover"></div>'
+    return f'<div style="background:{TONS[tom]}">{IC[icone]}</div>'
+
+
+def ficha_google(s: dict) -> str:
+    azul = "#2F6BEA"
+    botoes = (f'<div class="cheio" id="g-rotas" data-circulo="{azul}" data-pad="14"><i>{IC["rota"]}</i><span>Rotas</span></div>'
+              f'<div><i>{IC["telefone"]}</i><span>Ligar</span></div>'
+              f'<div><i>{IC["globo"]}</i><span>Site</span></div>'
+              f'<div><i>{IC["agenda"]}</i><span>Agendar</span></div>')
+    return ('<div class="solto" style="left:326px;top:20px"><div class="card post-topo" style="width:470px;zoom:1.45">'
+            f'{avatar("mini")}<div><b>suabarbearia</b>'
+            f'<span class="local linha-alvo" id="local" data-circulo="{azul}" data-pad="14" data-pady="3">Taguatinga Norte, Brasília</span></div>'
+            f'<span class="ic">{IC["mais"]}</span></div></div>'
+            '<div class="solto" style="left:326px;top:150px"><div class="card gmb" style="width:470px;zoom:1.45">'
+            f'<div class="fotos">{foto_google("barbearia-7", "quente", "cadeira")}'
+            f'{foto_google("barbearia-3", "quente2", "tesoura")}{foto_google("barbearia-1", "azul", "pessoa")}</div>'
+            '<div class="gmb-info"><b>Sua Barbearia</b><div class="av-g">4,9 <span class="estrelas">★★★★★</span> (128)</div>'
+            '<div class="cat">Barbearia em Taguatinga Norte</div><div class="aberto">Aberto <span>· Fecha às 20:00</span></div></div>'
+            f'<div class="acoes">{botoes}</div></div></div>'
+            '<div class="nota azul" style="left:72px;top:120px;transform:rotate(-4deg)" '
+            'data-seta="#local" data-de="dir" data-ate="esq">agora<br>te acham</div>')
+
+
+EXEMPLOS = {
+    "grade_catalogo": grade_catalogo,
+    "grade_variada": grade_variada,
+    "direct_sem_resposta": direct_sem_resposta,
+    "bio_com_link": bio_com_link,
+    "busca_maps": busca_maps,
+    "ficha_google": ficha_google,
+}
+
+
+# ---------------------------------------------------------------- telas
+
+def rodape(i: int, total: int, ficticio: bool = False) -> str:
+    seta = "" if i == total else ' <span class="seta">→</span>'
+    meio = '<span class="fic">exemplo fictício</span>' if ficticio else "<span></span>"
+    return f'<footer class="rodape"><span>@socialmediaj</span>{meio}<span>{i}/{total}{seta}</span></footer>'
+
+
+def capa(i: int, total: int, s: dict) -> str:
+    """Capa. estilo: celular (perfil desenhado com anotações), foto (foto de fundo) ou foto_celular (os dois)."""
+    estilo = s.get("estilo", "celular")
+    fundo = foto(s.get("foto")) if estilo.startswith("foto") else None
+    partes = [f'<section class="slide escuro{" capa-foto" if fundo else ""}">']
+    if fundo:
+        partes.append(f'<div class="fundo-foto" style="background-image:url({fundo})"></div><div class="veu"></div>')
+    else:
+        partes.append('<div class="brilho"></div>')
+    partes.append(f'<header class="topo"><span class="selo">{texto(s["rotulo"])}</span><span class="arroba">@socialmediaj</span></header>'
+                  f'<div class="capa-texto"><h1>{texto(s["titulo"], True)}</h1><p>{texto(s["subtitulo"])}</p></div>')
+    if estilo == "celular" or not fundo:
+        partes.append(f'<div class="celular-capa">{celular(perfil_capa())}</div>'
+                      '<div class="nota vermelha" style="left:668px;top:888px;transform:rotate(-5deg)" '
+                      'data-seta="#bio-capa" data-de="esq" data-ate="dir">sem link,<br>sem endereço</div>'
+                      '<div class="nota vermelha" style="left:730px;top:1060px;transform:rotate(-5deg)" '
+                      'data-seta="#linha1" data-de="esq" data-ate="dir">tudo igual</div>')
+    elif estilo == "foto_celular":
+        partes.append(f'<div class="celular-capa pequeno">{celular(perfil_capa())}</div>')
+    partes.append('<div class="desbota"></div><div class="arrasta">arrasta pro lado →</div></section>')
+    return "".join(partes)
+
+
+def interna(i: int, total: int, s: dict) -> str:
+    claro = s["tipo"] == "correcao"
+    if claro:
+        tag = f'<span class="tag tag-ok">{IC["check"]}Faça assim</span>'
+    else:
+        tag = f'<span class="tag tag-erro">{IC["xis"]}Erro {s["n"]}</span>'
+    return (f'<section class="slide {"claro" if claro else "escuro"}">'
+            + ("" if claro else '<div class="brilho b2"></div>')
+            + f'<div class="texto">{tag}<h2 class="titulo">{texto(s["titulo"], True)}</h2><p class="corpo">{texto(s["texto"])}</p></div>'
+            + f'<div class="palco">{EXEMPLOS[s["exemplo"]](s)}</div>'
+            + '<div class="desbota"></div>'
+            + rodape(i, total, ficticio=True) + "</section>")
+
+
+def chamada(i: int, total: int, s: dict) -> str:
+    ganhos = "".join(f'<li><i>{IC["check"]}</i>{html.escape(g)}</li>' for g in s["ganhos"])
+    return ('<section class="slide escuro"><div class="brilho"></div>'
+            f'<header class="topo"><span class="selo">{texto(s["rotulo"])}</span><span class="arroba">@socialmediaj</span></header>'
+            f'<div class="cta-texto"><h2>{texto(s["titulo"], True)}</h2><p>{texto(s["texto"])}</p></div>'
+            '<div class="solto" style="left:72px;top:745px"><div class="card comentario" style="width:560px;zoom:1.66">'
+            '<span class="mini-cinza"></span>'
+            f'<b class="kw" id="kw" data-circulo="{ACCENT_ON_NAVY}" data-pad="18" data-pady="6">{html.escape(s["palavra"])}</b>'
+            '<span class="pub">Publicar</span></div></div>'
+            f'<ul class="ganhos">{ganhos}</ul>'
+            + rodape(i, total) + "</section>")
 
 
 def tela(i: int, total: int, s: dict) -> str:
-    tipo = s["tipo"]
-    if tipo == "capa":
-        fundo = ""
-        if s.get("numero_fundo"):
-            fundo = f'<img class="cover-big" src="{numero_contornado(str(s["numero_fundo"]))}">'
-        return (f'<div class="slide navy">{fundo}<div class="cover-wrap">'
-                f'<div class="eyebrow">{tipografia(s["sobretitulo"])}</div>'
-                f'<h1>{tipografia(s["titulo"], True)}</h1>'
-                f'<div class="sub">{tipografia(s.get("subtitulo", ""))}</div></div>'
-                f'{rodape(i, total, direita="Arraste para o lado →")}</div>')
-    if tipo == "erro":
-        return (f'<div class="slide light"><div class="err-num">{s["n"]}</div>'
-                f'<div class="err-icon">{ICONES[s["icone"]]}</div>'
-                f'<div class="err-wrap"><div class="eyebrow">Erro {s["n"]}</div>'
-                f'<h2>{tipografia(s["titulo"], True)}</h2><p>{tipografia(s["texto"])}</p></div>'
-                f'{rodape(i, total)}</div>')
-    if tipo == "correcao":
-        return (f'<div class="slide navy"><div class="fix-wrap"><div class="fix-icon">{ICONES["check"]}</div>'
-                f'<div class="eyebrow">Como corrigir o erro {s["n"]}</div>'
-                f'<h2>{tipografia(s["texto"], True)}</h2></div>{rodape(i, total)}</div>')
-    if tipo == "chamada":
-        return (f'<div class="slide navy"><div class="cta-wrap">'
-                f'<div class="eyebrow">{tipografia(s["sobretitulo"])}</div>'
-                f'<h2>{tipografia(s["titulo"], True)}</h2><p>{tipografia(s["texto"])}</p>'
-                f'<div class="comment"><span class="avatar"></span>'
-                f'<span class="kw">{html.escape(s["palavra"])}</span><span class="send">Publicar</span></div></div>'
-                f'{rodape(i, total, direita="Método MOVE")}</div>')
-    raise ValueError(f"tipo de tela desconhecido: {tipo}")
+    return {"capa": capa, "erro": interna, "correcao": interna, "chamada": chamada}[s["tipo"]](i, total, s)
+
+
+# ---------------------------------------------------------------- estilo
+
+CSS = """
+@font-face { font-family:'Caveat'; src:url(%%CAVEAT%%) format('truetype'); font-weight:400 700; }
+@page { size:1080px 1350px; margin:0; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1080px; }
+body { font-family:'Inter','Noto Color Emoji',sans-serif; -webkit-font-smoothing:antialiased; }
+.slide { position:relative; width:1080px; height:1350px; overflow:hidden; break-after:page; }
+.slide::after { content:""; position:absolute; inset:0; background-image:url(%%GRAO_ESCURO%%); pointer-events:none; z-index:40; }
+.claro::after { background-image:url(%%GRAO_CLARO%%); }
+.escuro { background:#0F1E33; color:#fff; }
+.claro { background:#F2F3F5; color:#0F1E33; }
+.brilho { position:absolute; width:1100px; height:1100px; right:-430px; bottom:-420px; border-radius:50%;
+  background:radial-gradient(circle, rgba(47,107,234,.45) 0%, rgba(47,107,234,0) 62%); }
+.brilho.b2 { right:auto; bottom:auto; left:-560px; top:-600px; background:radial-gradient(circle, rgba(47,107,234,.32) 0%, rgba(47,107,234,0) 62%); }
+mark { color:#fff; background:#2F6BEA; padding:0 .1em; margin:0 -.03em; border-radius:.1em;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+
+.topo { position:absolute; top:70px; left:72px; right:72px; display:flex; justify-content:space-between; align-items:center; z-index:5; }
+.selo { font:700 24px/1 'Inter'; letter-spacing:.09em; text-transform:uppercase; color:#8DB2FF;
+  border:2px solid rgba(141,178,255,.45); padding:13px 22px; border-radius:999px; }
+.arroba { font:600 26px/1 'Inter'; color:#B9C1CC; }
+
+.capa-texto { position:absolute; top:150px; left:72px; width:950px; z-index:5; }
+.capa-texto h1 { font-family:'Inter Display'; font-weight:900; font-size:112px; line-height:.95; letter-spacing:-.045em; }
+.capa-texto p { margin-top:28px; font:italic 500 46px/1.2 'Lora'; color:#B9C1CC; }
+.celular-capa { position:absolute; left:78px; top:684px; transform:rotate(6deg); transform-origin:50% 0; z-index:3; }
+.celular-capa .celular { width:540px; height:1140px; }
+.fundo-foto { position:absolute; left:0; top:-270px; width:1080px; height:1620px; background-size:cover; background-position:center; }
+.veu { position:absolute; inset:0;
+  background:linear-gradient(100deg, rgba(10,20,36,.86) 0%, rgba(10,20,36,.62) 38%, rgba(10,20,36,.12) 66%, rgba(10,20,36,0) 100%),
+    linear-gradient(to bottom, rgba(10,20,36,.55) 0%, rgba(10,20,36,.15) 42%, rgba(10,20,36,0) 60%); }
+.capa-foto .capa-texto p { max-width:500px; color:#D5DAE1; }
+.capa-foto .desbota { height:170px; background:linear-gradient(to bottom, rgba(10,20,36,0) 0%, rgba(10,20,36,.75) 100%); }
+.celular-capa.pequeno { left:30px; top:770px; transform:rotate(-6deg); }
+.celular-capa.pequeno .celular { width:430px; height:920px; }
+.arrasta { position:absolute; right:72px; bottom:64px; font:600 28px/1 'Inter'; color:#fff; background:rgba(15,30,51,.6);
+  border:2px solid rgba(255,255,255,.4); padding:18px 30px; border-radius:999px; z-index:7; }
+
+.texto { position:absolute; top:84px; left:72px; right:72px; z-index:5; }
+.tag { display:inline-flex; align-items:center; gap:12px; font:800 26px/1 'Inter'; letter-spacing:.08em; text-transform:uppercase;
+  padding:14px 24px 14px 18px; border-radius:999px; color:#fff; }
+.tag svg { width:24px; height:24px; }
+.tag-erro { background:#FF4D4F; }
+.tag-ok { background:#2F6BEA; }
+.titulo { margin-top:30px; font-family:'Inter Display'; font-weight:900; font-size:90px; line-height:.97; letter-spacing:-.04em; }
+.corpo { margin-top:22px; font:500 35px/1.32 'Inter'; color:#B9C1CC; max-width:920px; }
+.claro .corpo { color:#4A5565; }
+.palco { position:absolute; left:0; right:0; top:560px; height:790px; z-index:4; }
+.solto { position:absolute; }
+.desbota { position:absolute; left:0; right:0; bottom:0; height:190px; z-index:6;
+  background:linear-gradient(to bottom, rgba(15,30,51,0) 0%, rgba(15,30,51,.88) 55%, #0F1E33 100%); }
+.claro .desbota { background:linear-gradient(to bottom, rgba(242,243,245,0) 0%, rgba(242,243,245,.88) 55%, #F2F3F5 100%); }
+.rodape { position:absolute; left:72px; right:72px; bottom:46px; display:flex; justify-content:space-between; align-items:center;
+  font:600 24px/1 'Inter'; color:#B9C1CC; z-index:8; }
+.claro .rodape { color:#4A5565; }
+.rodape .fic { font-weight:500; font-size:20px; opacity:.7; }
+.rodape .seta { color:#8DB2FF; }
+.claro .rodape .seta { color:#2F6BEA; }
+
+.nota { position:absolute; font:700 54px/.98 'Caveat'; z-index:45; white-space:nowrap; transform-origin:0 0; }
+.nota.vermelha { color:#FF4D4F; }
+.nota.azul { color:#2F6BEA; }
+.escuro .nota.azul { color:#8DB2FF; }
+.carimbo { position:absolute; z-index:44; font:900 56px/1 'Inter Display'; letter-spacing:.01em; text-transform:uppercase;
+  color:#FF4D4F; background:#fff; border:6px solid #FF4D4F; border-radius:18px; padding:12px 28px 14px;
+  transform:rotate(-8deg); box-shadow:0 20px 44px rgba(0,0,0,.4); }
+.carimbo.menor { font-size:46px; padding:10px 24px 12px; border-width:5px; }
+svg.anot { position:absolute; left:0; top:0; z-index:46; pointer-events:none; overflow:visible; }
+
+.cta-texto { position:absolute; top:168px; left:72px; right:72px; z-index:5; }
+.cta-texto h2 { font-family:'Inter Display'; font-weight:900; font-size:104px; line-height:.96; letter-spacing:-.045em; }
+.cta-texto p { margin-top:28px; font:500 38px/1.32 'Inter'; color:#B9C1CC; max-width:880px; }
+.ganhos { position:absolute; left:72px; top:1000px; list-style:none; display:flex; flex-direction:column; gap:24px; z-index:5; }
+.ganhos li { display:flex; align-items:center; gap:20px; font:600 38px/1.2 'Inter'; color:#fff; }
+.ganhos i { width:54px; height:54px; border-radius:50%; background:#2F6BEA; display:grid; place-items:center; color:#fff; flex:none; }
+.ganhos i svg { width:56%; height:56%; }
+
+/* celular e cartões */
+.celular { width:500px; height:1060px; background:#06090F; border-radius:78px; padding:15px; position:relative;
+  box-shadow:0 60px 120px rgba(0,0,0,.6), inset 0 0 0 2px #2A3242; }
+.celular::before { content:""; position:absolute; top:30px; left:50%; width:118px; height:34px; margin-left:-59px;
+  background:#06090F; border-radius:20px; z-index:3; }
+.tela { width:100%; height:100%; background:#fff; border-radius:64px; overflow:hidden; }
+.card { background:#fff; border-radius:26px; overflow:hidden; color:#0B0F16; position:relative;
+  box-shadow:0 40px 90px rgba(0,0,0,.5); font-family:'Inter','Noto Color Emoji',sans-serif; }
+.claro .card { box-shadow:0 30px 70px rgba(15,30,51,.2), 0 0 0 1px rgba(15,30,51,.06); }
+
+.ig { font-family:'Inter','Noto Color Emoji',sans-serif; color:#0B0F16; background:#fff; }
+.ig-status { height:58px; padding:0 40px 0 46px; display:flex; align-items:center; justify-content:space-between; font:600 19px/1 'Inter'; }
+.ig-nav { height:52px; padding:0 22px; display:flex; align-items:center; gap:14px; font:700 21px/1 'Inter'; }
+.ig-nav b { flex:1; }
+.ic { display:block; width:26px; height:26px; flex:none; }
+.ic svg { display:block; width:100%; height:100%; }
+.ig-head { display:flex; align-items:center; gap:22px; padding:8px 22px 12px; }
+.avatar { width:100px; height:100px; flex:none; border-radius:50%; padding:4px;
+  background:conic-gradient(from 200deg, #FEDA75, #FA7E1E, #D62976, #962FBF, #4F5BD5, #FEDA75); }
+.avatar > div, .mini { border-radius:50%; background:radial-gradient(circle at 35% 30%, #5a4030, #1c1410 75%); color:#F3D4A8; display:grid; place-items:center; }
+.avatar > div { width:100%; height:100%; border:4px solid #fff; }
+.avatar svg { width:46%; height:46%; }
+.mini { width:44px; height:44px; flex:none; }
+.mini > div { display:grid; place-items:center; width:100%; height:100%; }
+.mini svg { width:52%; height:52%; }
+.ig-stats { flex:1; display:flex; justify-content:space-between; text-align:center; padding-right:4px; }
+.ig-stats b { display:block; font-size:20px; font-weight:700; }
+.ig-stats span { font-size:14px; color:#262626; }
+.ig-bio { padding:0 22px; display:flex; flex-direction:column; align-items:flex-start; gap:3px; font-size:16px; line-height:1.32; }
+.ig-bio .cat { color:#737373; }
+.ig-bio .link { color:#00376B; font-weight:600; }
+.linha-alvo { display:inline-block; }
+#bio-capa { margin-top:5px; }
+.perfil-mini { display:flex; align-items:center; gap:14px; padding:18px 22px 12px; }
+.perfil-mini b { display:block; font-size:17px; }
+.perfil-mini span { font-size:14px; color:#737373; }
+.avatar.pequeno { width:66px; height:66px; padding:3px; }
+.avatar.pequeno > div { border-width:3px; }
+.ig-btns { display:flex; gap:7px; padding:14px 22px 16px; }
+.ig-btns span { flex:1; text-align:center; font:600 15px/1 'Inter'; padding:11px 0; border-radius:10px; background:#EFEFEF; color:#0B0F16; }
+.ig-btns .azul { background:#0095F6; color:#fff; }
+.ig-btns .agendar { background:#E8F1FE; color:#1D5BD8; }
+.ig-tabs { display:flex; border-top:1px solid #DBDBDB; }
+.ig-tabs span { flex:1; height:46px; display:grid; place-items:center; color:#A0A0A0; }
+.ig-tabs .on { color:#0B0F16; box-shadow:inset 0 -2px 0 #0B0F16; }
+.ig-tabs svg { width:24px; height:24px; }
+.ig-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; margin-bottom:3px; }
+.bloco { aspect-ratio:1/1; position:relative; display:grid; place-items:center; overflow:hidden; color:rgba(255,255,255,.86); }
+.bloco > svg { width:40%; height:40%; }
+.bloco.com-foto:not(.ad)::after { content:""; position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.38), rgba(0,0,0,0) 46%); }
+.bloco .rot { z-index:2; position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; bottom:8px; font:600 12.5px/1 'Inter'; color:#fff; background:rgba(0,0,0,.42);
+  padding:5px 9px; border-radius:999px; }
+.bloco .preco { font:800 44px/1 'Inter'; color:#fff; letter-spacing:-.02em; }
+.bloco.ad { display:grid; grid-template-columns:1fr 1fr; place-items:stretch; }
+.bloco.ad > div { position:relative; display:grid; place-items:center; }
+.bloco.ad .a { background:linear-gradient(160deg,#6a6f77,#2b2e33); }
+.bloco.ad .d { background:radial-gradient(circle at 40% 25%, rgba(255,196,128,.45), rgba(255,196,128,0) 60%), linear-gradient(160deg,#4b3527,#1c1410); }
+.bloco.ad svg { width:64%; height:64%; }
+.bloco.ad .rot { bottom:6px; font-size:11px; padding:4px 7px; }
+.bloco.ad::after { content:""; position:absolute; left:50%; top:0; bottom:0; width:2px; margin-left:-1px; background:#fff; }
+
+.dm-topo { display:flex; align-items:center; gap:12px; padding:16px 18px; border-bottom:1px solid #EFEFEF; }
+.dm-topo .ic { width:24px; height:24px; }
+.dm-nome b { display:block; font-size:17px; }
+.dm-nome small { font-size:13px; color:#737373; }
+.dm-corpo { padding:12px 16px 10px; display:flex; flex-direction:column; gap:6px; }
+.dm-hora { align-self:center; font-size:12px; color:#8E8E8E; margin:8px 0 2px; font-weight:600; }
+.bolha { max-width:82%; padding:11px 15px; border-radius:22px; font-size:16.5px; line-height:1.32; }
+.bolha.eu { align-self:flex-end; background:linear-gradient(135deg, #8C3BF5 0%, #3E7BFA 100%); color:#fff; }
+.bolha.ela { align-self:flex-start; background:#EFEFEF; color:#0B0F16; }
+.bolha.link { color:#00376B; font-weight:600; text-decoration:underline; }
+.dm-visto { align-self:flex-end; font-size:12.5px; color:#8E8E8E; font-weight:600; margin-right:6px; }
+.dm-campo { margin:6px 14px 14px; border:1px solid #DBDBDB; border-radius:999px; padding:8px 14px 8px 8px; display:flex; align-items:center;
+  gap:10px; color:#8E8E8E; font-size:15px; }
+.dm-campo .cam { width:32px; height:32px; border-radius:50%; background:#3797F0; color:#fff; display:grid; place-items:center; }
+.dm-campo .cam svg { width:58%; height:58%; }
+.dm.auto .dm-corpo { padding:16px; }
+.dm-etiqueta { align-self:flex-start; font-size:12px; color:#1D5BD8; font-weight:700; background:#E8F1FE; padding:5px 10px;
+  border-radius:999px; margin-bottom:4px; letter-spacing:.02em; }
+
+.maps .busca { margin:14px; height:48px; border-radius:999px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.16);
+  display:flex; align-items:center; gap:10px; padding:0 16px; font-size:16px; }
+.maps .busca .ic { width:22px; height:22px; color:#5f6368; }
+.maps .mapa { height:96px; }
+.res { display:flex; gap:12px; padding:11px 16px; border-top:1px solid #EEE; align-items:center; }
+.res .foto { width:56px; height:56px; border-radius:10px; flex:none; }
+.res b { display:block; font-size:16px; }
+.av-g { font-size:13.5px; color:#3c4043; margin-top:2px; }
+.estrelas { color:#F5B301; letter-spacing:1px; }
+.aberto { font-size:13px; color:#188038; font-weight:600; margin-top:2px; }
+.aberto span { color:#3c4043; font-weight:400; }
+.res.vazio { margin:10px 14px 14px; border:2.5px dashed #FF4D4F; border-radius:14px; }
+.res.vazio b { color:#9AA0A6; }
+.res.vazio .av-g { color:#FF4D4F; font-weight:600; }
+.res.vazio .foto { background:#F1F3F4; border:2px dashed #DADCE0; }
+
+.post-topo { display:flex; align-items:center; gap:12px; padding:14px 16px; }
+.post-topo b { display:block; font-size:16px; }
+.post-topo .local { font-size:13.5px; }
+.post-topo > .ic { margin-left:auto; width:22px; height:22px; }
+.gmb .fotos { display:grid; grid-template-columns:2fr 1fr 1fr; gap:3px; height:100px; }
+.gmb .fotos > div { display:grid; place-items:center; color:rgba(255,255,255,.86); }
+.gmb .fotos svg { width:40px; height:40px; }
+.gmb-info { padding:14px 18px 4px; }
+.gmb-info b { font-size:22px; display:block; }
+.gmb-info .cat { font-size:14px; color:#70757a; margin-top:2px; }
+.gmb-info .av-g, .gmb-info .aberto { font-size:14px; }
+.acoes { display:flex; justify-content:space-around; padding:12px 8px 16px; }
+.acoes > div { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:13px; color:#1a73e8; font-weight:600; }
+.acoes i { width:44px; height:44px; border-radius:50%; border:1.5px solid #DADCE0; display:grid; place-items:center; color:#1a73e8; }
+.acoes i svg { width:50%; height:50%; }
+.acoes .cheio i { background:#1a73e8; color:#fff; border-color:#1a73e8; }
+
+.comentario { display:flex; align-items:center; gap:14px; padding:12px 18px 12px 12px; border-radius:999px; }
+.mini-cinza { width:40px; height:40px; border-radius:50%; background:linear-gradient(160deg,#cfd6df,#9aa5b4); flex:none; }
+.comentario .kw { font:800 22px/1 'Inter'; color:#2F6BEA; letter-spacing:.02em; }
+.comentario .pub { margin-left:auto; font:700 16px/1 'Inter'; color:#0095F6; }
+"""
+
+# Desenha círculos "à caneta" e setas depois que a página monta. Também confere se o texto
+# de cada tela invade o palco do exemplo e devolve os avisos.
+ANOTAR_JS = r"""
+() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const rng = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const suave = (p) => { let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+    for (let i = 0; i < p.length - 1; i++) { const a = p[i-1] || p[i], b = p[i], c = p[i+1], e = p[i+2] || c;
+      d += ` C${(b[0]+(c[0]-a[0])/6).toFixed(1)},${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)},${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`; }
+    return d; };
+  const elipse = (cx, cy, rx, ry, seed) => { const r = rng(seed); const f1 = r()*6.28, f2 = r()*6.28;
+    const ini = -Math.PI/2 - 0.9 + r()*0.4, voltas = 1.1, n = 60, p = [];
+    const kx = Math.min(0.06, 4/Math.max(rx, 1)), ky = Math.min(0.06, 4/Math.max(ry, 1));
+    for (let i = 0; i <= n; i++) { const f = i/n, t = ini + voltas*2*Math.PI*f, q = Math.max(0, (f-0.88)/0.12);
+      p.push([cx + rx*(1+0.02*Math.sin(2*t+f1))*(1 - kx*q)*Math.cos(t), cy + ry*(1+0.03*Math.sin(3*t+f2))*(1 - ky*q)*Math.sin(t)]); }
+    return suave(p); };
+  const seta = (x1, y1, x2, y2, curva) => { const mx = (x1+x2)/2, my = (y1+y2)/2, dx = x2-x1, dy = y2-y1;
+    const cx = mx - dy*curva, cy = my + dx*curva; let tx = x2-cx, ty = y2-cy; const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L;
+    const a = 26, g = 0.5, h = (s) => [x2 - a*(tx*Math.cos(s*g) - ty*Math.sin(s*g)), y2 - a*(ty*Math.cos(s*g) + tx*Math.sin(s*g))];
+    const h1 = h(1), h2 = h(-1);
+    return `M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} M${h1[0].toFixed(1)},${h1[1].toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} L${h2[0].toFixed(1)},${h2[1].toFixed(1)}`; };
+  const avisos = [];
+  document.querySelectorAll('.slide').forEach((sl, si) => {
+    const R = sl.getBoundingClientRect();
+    const caixa = (el) => { const b = el.getBoundingClientRect(); return {x: b.left - R.left, y: b.top - R.top, w: b.width, h: b.height}; };
+    const ov = document.createElementNS(NS, 'svg'); ov.setAttribute('class', 'anot');
+    ov.setAttribute('width', R.width); ov.setAttribute('height', R.height); ov.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`);
+    sl.appendChild(ov);
+    const traco = (d, cor, esp) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', cor); p.setAttribute('stroke-width', esp); p.setAttribute('stroke-linecap', 'round');
+      p.setAttribute('stroke-linejoin', 'round'); ov.appendChild(p); return p; };
+    const tx0 = sl.querySelector('.texto'), pc0 = sl.querySelector('.palco');
+    if (tx0 && pc0) { const b = tx0.getBoundingClientRect(); pc0.style.top = Math.round(b.bottom - R.top + 40) + 'px'; }
+    let seed = 11 + si*17;
+    const pads = new Map();
+    sl.querySelectorAll('[data-circulo]').forEach((el) => {
+      const b = caixa(el), pad = parseFloat(el.dataset.pad || '16'); pads.set(el, pad);
+      const pady = el.dataset.pady !== undefined ? parseFloat(el.dataset.pady) : pad*0.9;
+      const p = traco(elipse(b.x + b.w/2, b.y + b.h/2, b.w/2 + pad, b.h/2 + pady, seed++), el.dataset.circulo, 6);
+      p.setAttribute('transform', `rotate(${(seed % 5) - 2} ${b.x + b.w/2} ${b.y + b.h/2})`);
+    });
+    sl.querySelectorAll('[data-seta]').forEach((el) => {
+      const alvo = sl.querySelector(el.dataset.seta); if (!alvo) { avisos.push(`tela ${si+1}: alvo ${el.dataset.seta} não existe`); return; }
+      const a = caixa(el), t = caixa(alvo), cor = getComputedStyle(el).color;
+      const g = 12, pt = (pads.get(alvo) || 0) + 14;
+      const pontoA = {esq: [a.x - g, a.y + a.h*0.55], dir: [a.x + a.w + g, a.y + a.h*0.55], baixo: [a.x + a.w*0.35, a.y + a.h + g], cima: [a.x + a.w/2, a.y - g]}[el.dataset.de || 'baixo'];
+      const pontoT = {esq: [t.x - pt, t.y + t.h/2], dir: [t.x + t.w + pt, t.y + t.h/2], cima: [t.x + t.w/2, t.y - pt], baixo: [t.x + t.w/2, t.y + t.h + pt]}[el.dataset.ate || 'esq'];
+      const sinal = (pontoT[0] < pontoA[0]) ? -1 : 1;
+      traco(seta(pontoA[0], pontoA[1], pontoT[0], pontoT[1], 0.22 * sinal * (el.dataset.de === 'baixo' ? -1 : 1)), cor, 5);
+    });
+    sl.querySelectorAll('[data-circulo]').forEach((el) => { const b = caixa(el);
+      if (b.y + b.h > R.height - 175) avisos.push(`tela ${si+1}: ${el.id || el.textContent.trim().slice(0, 20)} cai no degradê (${Math.round(b.y + b.h)})`); });
+    sl.querySelectorAll('.nota, .carimbo').forEach((el) => { const b = caixa(el);
+      if (b.x < 40 || b.x + b.w > R.width - 40) avisos.push(`tela ${si+1}: "${el.textContent.trim().slice(0, 20)}" encosta na borda`); });
+  });
+  return avisos;
+}
+"""
 
 
 def documento(corpo: str) -> str:
+    caveat = "data:font/ttf;base64," + base64.b64encode(FONTE_MAO.read_bytes()).decode()
+    css = (CSS.replace("%%CAVEAT%%", caveat)
+           .replace("%%GRAO_ESCURO%%", ruido(False))
+           .replace("%%GRAO_CLARO%%", ruido(True)))
     return ("<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'>"
-            f"<style>{CSS}</style></head><body>{corpo}</body></html>")
+            f"<style>{css}</style></head><body>{corpo}</body></html>")
 
 
 async def gerar(arquivo: pathlib.Path) -> pathlib.Path:
+    global PASTA_FOTOS
     dados = yaml.safe_load(arquivo.read_text(encoding="utf-8"))
+    PASTA_FOTOS = IMAGENS / dados.get("imagens", dados["slug"])
+    _FOTOS.clear()
     telas = dados["telas"]
     total = len(telas)
     destino = RAIZ / "saida" / dados["slug"]
@@ -186,14 +677,23 @@ async def gerar(arquivo: pathlib.Path) -> pathlib.Path:
         navegador = await p.chromium.launch(executable_path=CHROME)
         pagina = await navegador.new_page(viewport={"width": LARGURA, "height": ALTURA}, device_scale_factor=1)
         pngs = []
-        for i, bloco in enumerate(blocos, start=1):
-            await pagina.set_content(documento(bloco), wait_until="load")
+        for i, bloco_html in enumerate(blocos, start=1):
+            await pagina.set_content(documento(bloco_html), wait_until="load")
             await pagina.evaluate("document.fonts.ready")
+            for aviso in await pagina.evaluate(ANOTAR_JS):
+                print(f"aviso: {aviso.replace('tela 1', f'tela {i}')}")
             caminho = destino / f"{i:02d}.png"
             await pagina.screenshot(path=str(caminho))
             pngs.append(caminho)
+        alternativa = telas[0].get("alternativa")
+        if alternativa:
+            await pagina.set_content(documento(tela(1, total, {**telas[0], **alternativa})), wait_until="load")
+            await pagina.evaluate("document.fonts.ready")
+            await pagina.evaluate(ANOTAR_JS)
+            await pagina.screenshot(path=str(destino / "01-opcao-b.png"))
         await pagina.set_content(documento("".join(blocos)), wait_until="load")
         await pagina.evaluate("document.fonts.ready")
+        await pagina.evaluate(ANOTAR_JS)
         await pagina.pdf(path=str(destino / "carrossel.pdf"), width=f"{LARGURA}px", height=f"{ALTURA}px",
                          print_background=True, margin={"top": "0", "right": "0", "bottom": "0", "left": "0"})
         await navegador.close()
