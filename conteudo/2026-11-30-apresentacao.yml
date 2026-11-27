@@ -1,0 +1,96 @@
+# Reel de apresentação (Reel de texto, segunda 30/11)
+# Gere com: python gerador/reel_texto.py conteudo/2026-11-30-apresentacao.yml
+#
+# Tempos: "s4" = início da fala s4; "s4.fim" = fim dela; "s4+0.3"; "s5:ótica" = quando a palavra começa.
+
+slug: 2026-11-30-apresentacao
+formato: reel_texto
+selo: "@socialmediaj"
+pasta_fotos: imagens/2026-11-30-apresentacao
+audio: imagens/2026-11-30-apresentacao/narracao.wav
+voz: "Google AI Studio, Gemini 3.8 Flash TTS, voz Daro"
+segura_no_fim: 2.5
+capa_em: 0.5
+
+legenda: |-
+  Seguidor não paga boleto. Cliente paga. Se o seu negócio é aqui no DF e o Instagram não traz conversa no WhatsApp, o problema quase nunca é o algoritmo: é falta de plano.
+
+  Comenta DIAGNÓSTICO que eu analiso o seu perfil e te mando 3 ajustes, sem custo.
+
+  #negociolocal #brasiliadf #socialmediadf #marketingdigitaldf #metodomove
+
+falas:
+  - {id: s1, texto: "Seu Instagram tem seguidor."}
+  - {id: s2, texto: "Mas tem cliente?"}
+  - {id: s3, texto: "Eu sou o Jhonny, social media aqui do DF."}
+  - {id: s4, texto: "Eu cuido do Instagram de negócio local,", legenda: ["Eu cuido do Instagram", "de [negócio local],"]}
+  - {id: s5, texto: "como barbearia, ótica, clínica e restaurante,"}
+  - {id: s6, texto: "para ele virar conversa no WhatsApp.", legenda: ["para ele virar", "conversa no [WhatsApp]."]}
+  - {id: s7, texto: "Como?"}
+  - {id: s8, texto: "Com o Método MOVE:"}
+  - {id: s9, texto: "mapear o seu público,"}
+  - {id: s10, texto: "organizar o mês de conteúdo,"}
+  - {id: s11, texto: "publicar com a chamada certa"}
+  - {id: s12, texto: "e medir o que vira cliente."}
+  - {id: s13, texto: "Quer saber o que está travando o seu perfil?"}
+  - {id: s14, texto: "Comenta diagnóstico"}
+  - {id: s15, texto: "que eu te mando três ajustes, de graça."}
+
+cenas:
+  - tipo: foto_texto
+    de: 0
+    ate: s3
+    foto: gancho
+    posicao: baixo
+    linhas:
+      - {t: 0, texto: "Seu Instagram tem seguidor."}
+      - {t: s2, texto: "Mas tem [cliente]?"}
+
+  - tipo: cartao
+    de: s3
+    ate: s4
+    titulo: "Eu sou o Jhonny"
+    apoio: "social media aqui do DF"
+    apoio_em: "s3:social"
+    local: "Brasília-DF"
+    local_em: "s3:aqui"
+
+  - tipo: galeria
+    de: s4
+    ate: s6
+    fotos:
+      - {foto: barbearia, t: s4, rotulo: "Barbearia", rotulo_em: "s5:barbearia"}
+      - {foto: otica, t: "s5:ótica", rotulo: "Ótica"}
+      - {foto: clinica, t: 9.70, rotulo: "Clínica"}   # começo do trecho "clínica e restaurante" no áudio
+      - {foto: restaurante, t: "s5:restaurante", rotulo: "Restaurante"}
+
+  - tipo: whatsapp
+    de: s6
+    ate: s7
+    titulo: "Instagram que vira [conversa]"
+    conversas:
+      - {nome: "Cliente da barbearia", msg: "Oi! Vi no Instagram. Tem horário hoje?", hora: "18:02", t: s6+0.1}
+      - {nome: "Cliente da ótica", msg: "Quanto fica a armação do post?", hora: "18:05", t: s6+0.45}
+      - {nome: "Cliente da clínica", msg: "Vocês atendem no sábado?", hora: "18:09", t: s6+0.8}
+      - {nome: "Cliente do restaurante", msg: "Entrega no Guará?", hora: "18:12", t: s6+1.15}
+
+  - tipo: lista
+    de: s7
+    ate: s13
+    titulo: "Como? Com o [Método MOVE]"
+    titulo_em: s7
+    itens:
+      - {letra: M, texto: "Mapear o seu público", t: s9}
+      - {letra: O, texto: "Organizar o mês de conteúdo", t: s10}
+      - {letra: V, texto: "Publicar com a chamada certa", t: s11}
+      - {letra: E, texto: "Medir o que vira cliente", t: s12}
+
+  - tipo: chamada
+    de: s13
+    titulo: "O que está travando o seu [perfil]?"
+    palavra: DIAGNÓSTICO
+    palavra_em: s14
+    ganhos:
+      - {texto: "3 ajustes para o seu perfil", t: s15}
+      - {texto: "Em até 24 horas", t: s15+0.4}
+      - {texto: "Sem custo", t: "s15:graça"}

@@ -72,6 +72,14 @@ Os tempos (`s4`, `s4.fim`, `s4+0.3`) vêm do próprio áudio: o gerador acha as 
 
 Sai em `saida/<slug>/`: `reel.mp4` (1080 × 1920, 30 fps, com a narração normalizada em −16 LUFS), `capa.png` (título dentro do recorte 3:4 da grade), `previa.png` (um quadro a cada 1,5 s) e `legenda.txt`. Com `--quadros 0,5,9.5` gera só esses quadros em PNG, para conferir.
 
+## Reels de texto
+
+```
+python gerador/reel_texto.py conteudo/2026-11-30-apresentacao.yml
+```
+
+Frases em sequência sobre fotos e cartões, com a mesma narração de IA e as mesmas legendas sincronizadas dos Reels de tela. As cenas (`cenas` no YAML) podem ser `foto_texto`, `cartao`, `galeria`, `whatsapp`, `lista` e `chamada`; o cabeçalho do arquivo `gerador/reel_texto.py` descreve cada uma. Além dos tempos de sempre, `s5:ótica` marca quando a palavra "ótica" começa dentro da fala s5. As fotos ficam em `imagens/<slug>/` (`pasta_fotos`).
+
 ## Dependências
 
 ```
