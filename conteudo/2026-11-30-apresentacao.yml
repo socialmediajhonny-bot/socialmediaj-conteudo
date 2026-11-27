@@ -13,9 +13,9 @@ segura_no_fim: 2.5
 capa_em: 0.5
 
 legenda: |-
-  Seguidor não paga boleto. Cliente paga. Se o seu negócio é aqui no DF e o Instagram não traz conversa no WhatsApp, o problema quase nunca é o algoritmo: é falta de plano.
+  Tem muito negócio aqui no DF com Instagram cheio de seguidor e WhatsApp parado. Meu trabalho é fazer esse perfil virar conversa com quem compra.
 
-  Comenta DIAGNÓSTICO que eu analiso o seu perfil e te mando 3 ajustes, sem custo.
+  Comenta DIAGNÓSTICO que eu olho o seu perfil e te mando 3 ajustes, sem custo.
 
   #negociolocal #brasiliadf #socialmediadf #marketingdigitaldf #metodomove
 
@@ -30,8 +30,8 @@ falas:
   - {id: s8, texto: "Com o Método MOVE:"}
   - {id: s9, texto: "mapear o seu público,"}
   - {id: s10, texto: "organizar o mês de conteúdo,"}
-  - {id: s11, texto: "publicar com a chamada certa"}
-  - {id: s12, texto: "e medir o que vira cliente."}
+  - {id: s11, texto: "valorizar cada post com a chamada certa"}
+  - {id: s12, texto: "e evoluir medindo o que vira cliente."}
   - {id: s13, texto: "Quer saber o que está travando o seu perfil?"}
   - {id: s14, texto: "Comenta diagnóstico"}
   - {id: s15, texto: "que eu te mando três ajustes, de graça."}
@@ -61,7 +61,7 @@ cenas:
     fotos:
       - {foto: barbearia, t: s4, rotulo: "Barbearia", rotulo_em: "s5:barbearia"}
       - {foto: otica, t: "s5:ótica", rotulo: "Ótica"}
-      - {foto: clinica, t: 9.70, rotulo: "Clínica"}   # começo do trecho "clínica e restaurante" no áudio
+      - {foto: clinica, t: 9.60, rotulo: "Clínica"}   # começo do trecho "clínica e restaurante" no áudio
       - {foto: restaurante, t: "s5:restaurante", rotulo: "Restaurante"}
 
   - tipo: whatsapp
@@ -82,8 +82,8 @@ cenas:
     itens:
       - {letra: M, texto: "Mapear o seu público", t: s9}
       - {letra: O, texto: "Organizar o mês de conteúdo", t: s10}
-      - {letra: V, texto: "Publicar com a chamada certa", t: s11}
-      - {letra: E, texto: "Medir o que vira cliente", t: s12}
+      - {letra: V, texto: "Valorizar cada post com a chamada certa", t: s11}
+      - {letra: E, texto: "Evoluir medindo o que vira cliente", t: s12}
 
   - tipo: chamada
     de: s13

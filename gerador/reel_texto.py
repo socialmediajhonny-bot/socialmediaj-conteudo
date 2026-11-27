@@ -139,10 +139,11 @@ mark { background:%%ACCENT%%; color:#fff; padding:0 .14em; border-radius:.14em; 
 /* lista */
 .itens { position:absolute; left:60px; right:60px; top:640px; z-index:3; }
 .item { display:flex; align-items:center; gap:30px; opacity:0; }
-.item + .item { margin-top:44px; }
+.item + .item { margin-top:40px; }
 .letra { flex:none; width:112px; height:112px; border-radius:24px; background:%%ACCENT%%; display:grid; place-items:center;
   font-family:'Inter Display'; font-weight:900; font-size:72px; letter-spacing:-.02em; color:#fff; }
-.item span { font:700 52px/1.1 'Inter'; letter-spacing:-.015em; }
+.item span { font:600 48px/1.12 'Inter'; letter-spacing:-.015em; color:#E8ECF3; }
+.item .ini { font-weight:800; color:%%ACCENT_ON_NAVY%%; }
 
 /* chamada */
 .ch-titulo { position:absolute; left:60px; right:60px; top:420px; font-family:'Inter Display'; font-weight:900; font-size:108px;
@@ -297,9 +298,17 @@ def montar(dados: dict, T, legendas: list, total: float) -> str:
                 f'{"".join(itens)}</div>'
                 f'<div class="ficticio" style="top:{altura}px"{anim(de + 0.4, None, "fade", 0.3)}>exemplo fictício</div></div>')
         elif tipo == "lista":
+            def item_html(texto: str) -> str:
+                # primeira palavra destacada (a que dá a letra) e sem palavra sozinha na última linha
+                primeira, _, resto = texto.partition(" ")
+                resto = html.escape(resto)
+                if " " in resto:
+                    a, _, b = resto.rpartition(" ")
+                    resto = f"{a}\u00a0{b}"
+                return f'<b class="ini">{html.escape(primeira)}</b> {resto}'
             itens = "".join(
                 f'<div class="item"{anim(T(it["t"]), None, "direita", 0.28)}><span class="letra">{html.escape(it["letra"])}</span>'
-                f'<span>{html.escape(it["texto"])}</span></div>' for it in c["itens"])
+                f'<span>{item_html(it["texto"])}</span></div>' for it in c["itens"])
             partes.append(
                 f'<div class="cena fundo-navy"{cena_anim}>'
                 f'<div class="titulo-cena"{anim(T(c.get("titulo_em", c.get("de", 0))), None, "sobe", 0.3)}>{marcar(c["titulo"])}</div>'
