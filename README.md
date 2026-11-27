@@ -53,6 +53,25 @@ Artes do Instagram [@socialmediaj](https://www.instagram.com/socialmediaj/) gera
 
 No YAML, `imagens: <pasta>` usa as fotos de outra pasta de `imagens/` (por exemplo, o banco de fotos de barbearia de 02/12).
 
+## Reels de tela (Perfil na Mesa)
+
+```
+python gerador/reel.py conteudo/2026-12-04-perfil-na-mesa-0.yml
+```
+
+O YAML de Reel (`formato: reel`) aponta para uma captura do perfil analisado (`imagem`, PNG recortado da página do Instagram) e para a narração (`audio`, WAV da voz de IA). A partir daí:
+
+- `falas`: a narração em trechos, na ordem. `legenda` quebra cada trecho nos pedaços que aparecem na tela, com `[destaque]`.
+- `titulos`: o título do topo de cada cena (`{1}` vira o número do erro num selo vermelho).
+- `camera`: onde o quadro olha na captura (`x`, `y`) e o zoom (`z`), com transição suave entre os pontos.
+- `foco`: área acesa enquanto o resto escurece (`caixa`, `a`).
+- `marcas`: círculos à caneta (`alvo`) e notas à mão (`pos`), cada um com hora para entrar e sair.
+- `muda`: cartão com os itens que entram junto com a fala. `chamada`: tela final com a palavra-chave.
+
+Os tempos (`s4`, `s4.fim`, `s4+0.3`) vêm do próprio áudio: o gerador acha as pausas e encaixa cada fala pela contagem de sílabas. Se o encaixe errar uma fala, `ini` e `fim` no YAML corrigem à mão.
+
+Sai em `saida/<slug>/`: `reel.mp4` (1080 × 1920, 30 fps, com a narração normalizada em −16 LUFS), `capa.png` (título dentro do recorte 3:4 da grade), `previa.png` (um quadro a cada 1,5 s) e `legenda.txt`. Com `--quadros 0,5,9.5` gera só esses quadros em PNG, para conferir.
+
 ## Dependências
 
 ```
@@ -64,3 +83,5 @@ O gerador usa o Google Chrome instalado em `/usr/bin/google-chrome`, as fontes I
 ## Regra de privacidade
 
 Este repositório é público. Diagnósticos de negócios reais e qualquer dado de prospect **não** entram aqui.
+
+Nos Reels, a captura de perfil só entra em `imagens/` depois de borrar o que identifica cliente (post em collab, destaque "Clientes"). As capturas cruas ficam fora do repositório.

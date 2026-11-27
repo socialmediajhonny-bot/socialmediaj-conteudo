@@ -1,0 +1,118 @@
+# Perfil na Mesa #0: o meu próprio perfil (Reel de tela, sexta 04/12)
+# Gere com: python gerador/reel.py conteudo/2026-12-04-perfil-na-mesa-0.yml
+#
+# Tempos: "s4" = início da fala s4; "s4.fim" = fim dela; "s4+0.3" = 0,3 s depois do início.
+# Coordenadas: pixels da imagem do perfil (974 x 2400), recortada da página do Instagram.
+
+slug: 2026-12-04-perfil-na-mesa-0
+formato: reel
+serie: Perfil na Mesa
+selo: "Perfil na Mesa #0"
+arroba: "@socialmediaj"
+imagem: imagens/2026-12-04-perfil-na-mesa-0/perfil.png
+audio: imagens/2026-12-04-perfil-na-mesa-0/narracao.wav
+voz: "Google AI Studio, Gemini 3.8 Flash TTS, voz Daro"
+segura_no_fim: 2.4
+
+legenda: |-
+  Casa de ferreiro, espeto de pau? Aqui não mais. Coloquei o meu perfil na mesa antes de colocar o seu, e os 3 erros que achei são os mesmos que vejo em negócio local toda semana.
+
+  Comenta PERFIL que o próximo Perfil na Mesa pode ser o seu, com a sua autorização.
+
+  #perfilnamesa #negociolocal #socialmediadf #brasiliadf #metodomove
+
+# Falas na ordem da narração. "legenda" quebra a fala em pedaços de tela; [x] = destaque.
+# ini/fim (opcional) corrigem à mão o encaixe automático no áudio.
+falas:
+  - {id: s1, texto: "Antes de analisar o Instagram de qualquer negócio,", legenda: ["Antes de analisar", "o Instagram de qualquer negócio,"]}
+  - {id: s2, texto: "eu fiz o que eu cobro:", legenda: ["eu fiz o que [eu cobro]:"]}
+  - {id: s3, texto: "coloquei o meu próprio perfil na mesa.", legenda: ["coloquei o meu próprio", "[perfil na mesa]."]}
+  - {id: s4, texto: "Erro um: perfil parado.", legenda: ["Erro um:", "[perfil parado]."]}
+  - {id: s5, texto: "Meu último post era de maio;", legenda: ["Meu último post", "era de [maio];"]}
+  - {id: s6, texto: "quem chega acha que eu fechei.", legenda: ["quem chega acha", "que eu [fechei]."]}
+  - {id: s7, texto: "Erro dois: muito post falava com outros social medias,", legenda: ["Erro dois:", "muito post falava", "com outros [social medias],"]}
+  - {id: s8, texto: "e não com quem eu quero atender:", legenda: ["e não com quem", "eu quero atender:"]}
+  - {id: s9, texto: "o dono de negócio local.", legenda: ["o [dono de negócio local]."]}
+  - {id: s10, texto: "Erro três: nenhum vídeo.", legenda: ["Erro três:", "[nenhum vídeo]."]}
+  - {id: s11, ini: 20.88, fim: 22.30, texto: "Dez posts em quase três anos,", legenda: ["Dez posts em", "quase três anos,"]}
+  - {id: s12, ini: 22.42, fim: 24.11, texto: "e nenhum Reel meu.", legenda: ["e [nenhum Reel] meu."]}
+  - {id: s13, texto: "O que muda a partir de agora:", legenda: ["O que muda", "a partir de agora:"]}
+  - {id: s14, texto: "post toda semana,", legenda: []}
+  - {id: s15, texto: "só para dono de negócio local,", legenda: []}
+  - {id: s16, texto: "com Reel toda semana.", legenda: []}
+  - {id: s17, texto: "Quer que eu faça esse raio-x no seu?", legenda: []}
+  - {id: s18, texto: "Comenta perfil.", legenda: []}
+
+# Títulos do topo, um por cena. {1} vira o número do erro num selo vermelho.
+titulos:
+  - {de: 0, ate: s4, texto: "O meu perfil [na mesa]"}
+  - {de: s4, ate: s7, texto: "{1} Perfil parado"}
+  - {de: s7, ate: s10, texto: "{2} Público errado"}
+  - {de: s10, ate: s13, texto: "{3} Nenhum vídeo"}
+  - {de: s13, ate: s17, texto: "O que muda agora"}
+
+# Câmera sobre a imagem do perfil: x, y = ponto no centro do quadro; z = zoom (1 = largura toda).
+camera:
+  - {t: 0, x: 487, y: 487, z: 1.0}
+  - {t: s3, x: 487, y: 430, z: 1.06}
+  - {t: s3+0.7, x: 445, y: 330, z: 1.22}
+  - {t: s4, x: 445, y: 330, z: 1.22}
+  - {t: s4+0.7, x: 487, y: 800, z: 1.3}
+  - {t: s7, x: 487, y: 800, z: 1.3}
+  - {t: s7+0.7, x: 487, y: 1000, z: 0.98}
+  - {t: s8, x: 487, y: 1000, z: 0.98}
+  - {t: s8+0.6, x: 487, y: 1330, z: 0.98}
+  - {t: s10, x: 487, y: 1330, z: 0.98}
+  - {t: s10+0.7, x: 430, y: 300, z: 1.55}
+  - {t: s13, x: 430, y: 300, z: 1.55}
+  - {t: s13+1.4, x: 487, y: 1150, z: 0.82}
+
+# Foco (escurece o resto). caixa = área acesa; a = quanto escurece (0 a 1).
+foco:
+  - {t: 0, caixa: [150, 30, 660, 275], a: 0}
+  - {t: s3, caixa: [150, 30, 660, 275], a: 0}
+  - {t: s3+0.4, caixa: [150, 30, 660, 275], a: 0.55}
+  - {t: s4, caixa: [150, 30, 660, 275], a: 0.55}
+  - {t: s4+0.6, caixa: [320, 555, 654, 996], a: 0.62}
+  - {t: s7, caixa: [320, 555, 654, 996], a: 0.62}
+  - {t: s7+0.4, caixa: [320, 555, 654, 996], a: 0}
+  - {t: s10+0.3, caixa: [326, 108, 444, 151], a: 0}
+  - {t: s10+0.7, caixa: [326, 108, 444, 151], a: 0.6}
+  - {t: s12, caixa: [326, 108, 444, 151], a: 0.6}
+  - {t: s12+0.35, caixa: [266, 512, 324, 568], a: 0.6}
+  - {t: s13, caixa: [266, 512, 324, 568], a: 0.6}
+  - {t: s13+0.4, caixa: [266, 512, 324, 568], a: 0}
+
+# Círculos à caneta (alvo = caixa) e notas à mão (pos = âncora; alinha = esq, dir ou centro).
+marcas:
+  - {tipo: circulo, alvo: [340, 54, 478, 82], pad: 16, t: s3+0.15, cor: azul, some: s4}
+  - {tipo: nota, texto: "o meu!", pos: [530, 50], alinha: esq, t: s3+0.45, some: s4, gira: -6}
+  - {tipo: circulo, alvo: [328, 563, 646, 988], pad: 10, t: s5, cor: vermelho, some: s7}
+  - {tipo: nota, texto: "último post: 18/05", pos: [487, 1040], alinha: centro, t: s5+0.3, some: s7, gira: -3}
+  - {tipo: nota, texto: "6 meses parado", pos: [487, 1112], alinha: centro, t: s6, some: s7, gira: 2}
+  - {tipo: circulo, alvo: [647, 563, 966, 988], pad: 6, t: s7+0.55, cor: vermelho, some: s10}
+  - {tipo: circulo, alvo: [8, 989, 327, 1413], pad: 6, t: s7+1.0, cor: vermelho, some: s10}
+  - {tipo: nota, texto: "papo de social media", pos: [372, 1414], alinha: centro, t: s7+1.4, some: s10, gira: -3}
+  - {tipo: circulo, alvo: [8, 1414, 327, 1839], pad: 6, t: s8+0.6, cor: vermelho, some: s10}
+  - {tipo: circulo, alvo: [338, 120, 432, 139], pad: 12, t: s11, cor: vermelho, some: s13}
+  - {tipo: nota, texto: "em quase 3 anos", pos: [452, 196], alinha: esq, t: s11+0.35, some: s13, gira: -3}
+  - {tipo: circulo, alvo: [279, 524, 311, 556], pad: 12, t: s12, cor: vermelho, some: s13}
+  - {tipo: nota, texto: "0 Reels meus", pos: [338, 548], alinha: esq, t: s12+0.3, some: s13, gira: -3}
+
+# Cartão "o que muda" (cena 5): cada item entra junto com a fala.
+muda:
+  de: s14-0.3
+  ate: s17
+  itens:
+    - {t: s14, texto: "Post toda semana"}
+    - {t: s15, texto: "Só para dono de negócio local"}
+    - {t: s16, texto: "Reel toda semana"}
+
+# Chamada final.
+chamada:
+  de: s17
+  titulo: "Quer esse [raio-x] no seu perfil?"
+  palavra: PERFIL
+  palavra_em: s18
+  apoio: "O próximo Perfil na Mesa pode ser o seu."
+  apoio_em: s18+0.45
