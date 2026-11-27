@@ -101,6 +101,8 @@ IC = {
     "marcado": svg('<rect x="12" y="12" width="40" height="40" rx="7"/><circle cx="32" cy="28" r="7"/><path d="M20 50 c3-7 7-10 12-10 s9 3 12 10"/>'),
     "lupa": svg('<circle cx="28" cy="28" r="15"/><path d="M39 39 L54 54"/>', sw=5),
     "mais": svg('<circle cx="14" cy="32" r="3.5" fill="currentColor"/><circle cx="32" cy="32" r="3.5" fill="currentColor"/><circle cx="50" cy="32" r="3.5" fill="currentColor"/>'),
+    "aviao": svg('<path d="M56 8 L8 28 L28 34 L34 56 Z M28 34 L56 8"/>'),
+    "engrenagem": svg('<circle cx="32" cy="32" r="9"/><path d="M32 6 v9 M32 49 v9 M6 32 h9 M49 32 h9 M13.6 13.6 l6.4 6.4 M44 44 l6.4 6.4 M13.6 50.4 l6.4 -6.4 M44 20 l6.4 -6.4"/>'),
     "camera": svg('<rect x="8" y="18" width="48" height="34" rx="7"/><circle cx="32" cy="35" r="10"/><path d="M22 18 l4-7 h12 l4 7"/>', sw=5),
 }
 
@@ -322,7 +324,118 @@ def ficha_google(s: dict) -> str:
             'data-seta="#local" data-de="dir" data-ate="esq">agora<br>te acham</div>')
 
 
+WA_ETIQUETAS = {
+    "Agendado": ("#E8F1FE", "#1D5BD8"),
+    "Novo cliente": ("#E7F7EE", "#0A7C52"),
+    "Voltar em 15 dias": ("#FEF3C7", "#92400E"),
+    "Pagou": ("#F3E8FF", "#7E22CE"),
+}
+
+
+def wa_av(letra: str, cor: str, classe: str = "wa-av") -> str:
+    return f'<div class="{classe}" style="background:{cor}">{html.escape(letra)}</div>'
+
+
+def wa_etiqueta(nome: str, id_: str | None = None, circulo: str | None = None) -> str:
+    fundo, cor = WA_ETIQUETAS[nome]
+    ida = f' id="{id_}"' if id_ else ""
+    cir = f' data-circulo="{circulo}" data-pad="10" data-pady="6"' if circulo else ""
+    return f'<span class="wa-etq"{ida}{cir} style="background:{fundo};color:{cor}">{html.escape(nome)}</span>'
+
+
+def etiquetas_whatsapp(s: dict) -> str:
+    azul = ACCENT if s.get("fundo", "claro") == "claro" else ACCENT_ON_NAVY
+    conversas = [
+        ("R", "#2563EB", "Rafael", "Fechado, sábado às 10h então 👍", "18:42", "Agendado", None),
+        ("B", "#059669", "Bruno", "Quanto tá o corte + barba?", "18:15", "Novo cliente", "etq-novo"),
+        ("D", "#D97706", "Diego", "Valeu, ficou top demais!", "ontem", "Voltar em 15 dias", None),
+        ("M", "#7C3AED", "Marcos", "Mandei o Pix agora", "ontem", "Pagou", None),
+    ]
+    linhas = "".join(
+        f'<div class="wa-conversa">{wa_av(l, c)}<div class="meio"><b>{n}</b><div class="msg">{html.escape(m)}</div>'
+        f'{wa_etiqueta(e, id_, azul if id_ else None)}</div><span class="hora">{h}</span></div>'
+        for l, c, n, m, h, e, id_ in conversas)
+    return ('<div class="solto" style="left:72px;top:20px"><div class="card wa" style="width:470px;zoom:1.45">'
+            '<div class="wa-cabeca"><b>Conversas</b></div>'
+            '<div class="wa-filtros"><span class="on">Tudo</span><span>Novo cliente</span><span>Agendado</span><span>Pagou</span></div>'
+            f'{linhas}</div></div>'
+            '<div class="nota azul" style="left:800px;top:120px;transform:rotate(-5deg)" '
+            'data-seta="#etq-novo" data-de="baixo" data-ate="dir">sabe quem<br>é quem sem<br>abrir a<br>conversa</div>')
+
+
+def respostas_rapidas(s: dict) -> str:
+    sugestoes = [("/preco", "Corte R$ 45 · Barba R$ 35 · Combo R$ 70"),
+                 ("/endereco", "Taguatinga Norte · ver no mapa"),
+                 ("/horario", "Seg a sáb, das 9h às 20h"),
+                 ("/agendar", "Toque no link e escolha o horário")]
+    lista = "".join(f'<div class="wa-sug"><b>{html.escape(a)}</b><span>{html.escape(b)}</span></div>' for a, b in sugestoes)
+    return ('<div class="solto" style="left:326px;top:20px"><div class="card wa" style="width:470px;zoom:1.45">'
+            f'<div class="wa-topo"><span class="ic">{IC["voltar"]}</span>{wa_av("B", "#059669")}<div><b>Bruno</b><small>online</small></div></div>'
+            '<div class="wa-fundo"><div class="wa-bal ele">Quanto tá o corte + barba? E onde fica?<small>18:15</small></div></div>'
+            f'<div class="wa-sugestoes" id="sugestoes">{lista}</div>'
+            '<div class="wa-campo"><div class="caixa"><span class="barra" id="barra" data-circulo="#8DB2FF" data-pad="12" data-pady="8">/</span></div>'
+            f'<span class="enviar">{IC["aviao"] if "aviao" in IC else ""}</span></div></div></div>'
+            '<div class="nota azul" style="left:72px;top:120px;transform:rotate(-4deg)" '
+            'data-seta="#sugestoes" data-de="baixo" data-ate="esq">digita /<br>e a resposta<br>vem pronta</div>')
+
+
+def catalogo_servicos(s: dict) -> str:
+    azul = ACCENT
+    itens = [("cortes-2", "quente", "Corte", "Degradê, social ou na tesoura · 40 min", "R$ 45,00", None),
+             ("barbearia-6", "quente2", "Barba na navalha", "Toalha quente e navalha · 30 min", "R$ 35,00", None),
+             ("cortes-8", "quente", "Corte + barba", "O combo mais pedido · 1h10", "R$ 70,00", "preco-combo")]
+
+    def item(img: str, tom: str, nome: str, desc: str, preco: str, id_: str | None) -> str:
+        url = foto(img)
+        fundo = f"#1c1410 url({url}) center/cover" if url else TONS[tom]
+        alvo = f' id="{id_}" data-circulo="{azul}" data-pad="10" data-pady="6"' if id_ else ""
+        return (f'<div class="wa-cat-item"><div class="foto" style="background:{fundo}"></div><div>'
+                f'<b>{html.escape(nome)}</b><div class="desc">{html.escape(desc)}</div>'
+                f'<div class="preco"><span{alvo}>{preco}</span></div></div></div>')
+
+    return ('<div class="solto" style="left:72px;top:20px"><div class="card wa" style="width:470px;zoom:1.45">'
+            f'<div class="wa-topo"><span class="ic">{IC["voltar"]}</span><div><b>Catálogo</b><small>Sua Barbearia</small></div></div>'
+            + "".join(item(*x) for x in itens)
+            + '</div></div>'
+            '<div class="nota azul" style="left:800px;top:150px;transform:rotate(-5deg)" '
+            'data-seta="#preco-combo" data-de="baixo" data-ate="dir">preço sem<br>precisar<br>perguntar</div>')
+
+
+def mensagem_ausencia(s: dict) -> str:
+    return ('<div class="solto" style="left:326px;top:20px"><div class="card wa" style="width:470px;zoom:1.45">'
+            f'<div class="wa-topo"><span class="ic">{IC["voltar"]}</span>{avatar("mini")}<div><b>Sua Barbearia</b><small>Conta comercial</small></div></div>'
+            '<div class="wa-fundo"><span class="wa-dia">Hoje</span>'
+            '<div class="wa-bal eu">Amanhã cedo tem horário?<small>22:47 ✓✓</small></div>'
+            '<div class="wa-bal ele" id="ausencia">Oi! 👋 Agora estamos fechados. Atendemos de segunda a sábado, das 9h às 20h. '
+            'Para agendar, toque no link: <u>seu-link-de-agendamento</u>'
+            '<small><span id="hora-auto" data-circulo="#8DB2FF" data-pad="10" data-pady="6">22:47</span></small></div></div>'
+            '<div class="wa-campo"><div class="caixa vazio">Mensagem</div></div></div></div>'
+            '<div class="nota azul" style="left:72px;top:150px;transform:rotate(-4deg)" '
+            'data-seta="#ausencia" data-de="baixo" data-ate="esq">respondeu<br>na hora,<br>de porta<br>fechada</div>')
+
+
+def link_curto(s: dict) -> str:
+    azul = ACCENT
+    return ('<div class="solto" style="left:72px;top:20px"><div class="card" style="width:470px;zoom:1.4">'
+            f'<div class="perfil-mini">{avatar("avatar pequeno")}<div><b>suabarbearia</b><span>Sua Barbearia · Barbearia</span></div></div>'
+            '<div class="ig-bio"><span>✂️ Corte, barba e sobrancelha</span><span>📍 Taguatinga Norte · Brasília-DF</span>'
+            f'<span class="link linha-alvo" id="link-wa" data-circulo="{azul}" data-pad="18" data-pady="4">🔗 wa.me/message/X7K2BARB</span></div>'
+            '<div class="ig-btns"><span class="azul">Seguir</span><span>Mensagem</span></div></div></div>'
+            '<div class="solto" style="left:326px;top:420px"><div class="card wa" style="width:470px;zoom:1.4">'
+            f'<div class="wa-topo"><span class="ic">{IC["voltar"]}</span>{avatar("mini")}<div><b>Sua Barbearia</b><small>Conta comercial</small></div></div>'
+            '<div class="wa-campo"><div class="caixa"><span class="linha-alvo" id="msg-pronta" '
+            f'data-circulo="{azul}" data-pad="10" data-pady="6">Oi! Vim pelo Instagram, quero agendar.</span></div>'
+            f'<span class="enviar">{IC["aviao"] if "aviao" in IC else ""}</span></div></div></div>'
+            '<div class="nota azul" style="left:780px;top:150px;transform:rotate(-5deg)" '
+            'data-seta="#msg-pronta" data-de="baixo" data-ate="cima">1 toque e a<br>mensagem já<br>vem escrita</div>')
+
+
 EXEMPLOS = {
+    "etiquetas_whatsapp": etiquetas_whatsapp,
+    "respostas_rapidas": respostas_rapidas,
+    "catalogo_servicos": catalogo_servicos,
+    "mensagem_ausencia": mensagem_ausencia,
+    "link_curto": link_curto,
     "grade_catalogo": grade_catalogo,
     "grade_variada": grade_variada,
     "direct_sem_resposta": direct_sem_resposta,
@@ -346,12 +459,24 @@ def capa(i: int, total: int, s: dict) -> str:
     fundo = foto(s.get("foto")) if estilo.startswith("foto") else None
     partes = [f'<section class="slide escuro{" capa-foto" if fundo else ""}">']
     if fundo:
-        partes.append(f'<div class="fundo-foto" style="background-image:url({fundo})"></div><div class="veu"></div>')
+        estilo_foto = f"background-image:url({fundo})"
+        pos = s.get("foto_posicao")
+        if pos:
+            with Image.open(PASTA_FOTOS / f"{s['foto']}.jpg") as im:
+                proporcao = im.size[1] / im.size[0]
+            largura = pos["largura"]
+            estilo_foto += (f";left:{pos.get('x', 0)}px;top:{pos.get('y', 0)}px;width:{largura}px;"
+                            f"height:{round(largura * proporcao)}px;background-size:100% 100%")
+        partes.append(f'<div class="fundo-foto" style="{estilo_foto}"></div><div class="veu"></div>')
     else:
         partes.append('<div class="brilho"></div>')
     partes.append(f'<header class="topo"><span class="selo">{texto(s["rotulo"])}</span><span class="arroba">@socialmediaj</span></header>'
                   f'<div class="capa-texto"><h1>{texto(s["titulo"], True)}</h1><p>{texto(s["subtitulo"])}</p></div>')
-    if estilo == "celular" or not fundo:
+    if s.get("baloes"):
+        baloes = "".join(f'<div class="wa-bal {b["lado"]}">{texto(b["texto"])}<small>{html.escape(b["hora"])}</small></div>'
+                         for b in s["baloes"])
+        partes.append(f'<div class="baloes" style="top:{s.get("baloes_topo", 860)}px"><div class="baloes-zoom"><div class="wa-fundo transparente">{baloes}</div></div></div>')
+    if estilo == "celular":
         partes.append(f'<div class="celular-capa">{celular(perfil_capa())}</div>'
                       '<div class="nota vermelha" style="left:668px;top:888px;transform:rotate(-5deg)" '
                       'data-seta="#bio-capa" data-de="esq" data-ate="dir">sem link,<br>sem endereço</div>'
@@ -377,6 +502,18 @@ def interna(i: int, total: int, s: dict) -> str:
             + rodape(i, total, ficticio=True) + "</section>")
 
 
+def recurso(i: int, total: int, s: dict) -> str:
+    claro = s.get("fundo", "claro") == "claro"
+    tag = f'<span class="tag tag-ok">{IC["check"]}Recurso {s["n"]}</span>'
+    onde = (f'<p class="onde">{IC["engrenagem"]}<span>Onde fica: {texto(s["onde"])}</span></p>' if s.get("onde") else "")
+    return (f'<section class="slide {"claro" if claro else "escuro"}">'
+            + ("" if claro else '<div class="brilho b2"></div>')
+            + f'<div class="texto">{tag}<h2 class="titulo">{texto(s["titulo"], True)}</h2><p class="corpo">{texto(s["texto"])}</p>{onde}</div>'
+            + f'<div class="palco">{EXEMPLOS[s["exemplo"]](s)}</div>'
+            + '<div class="desbota"></div>'
+            + rodape(i, total, ficticio=True) + "</section>")
+
+
 def chamada(i: int, total: int, s: dict) -> str:
     ganhos = "".join(f'<li><i>{IC["check"]}</i>{html.escape(g)}</li>' for g in s["ganhos"])
     return ('<section class="slide escuro"><div class="brilho"></div>'
@@ -391,7 +528,7 @@ def chamada(i: int, total: int, s: dict) -> str:
 
 
 def tela(i: int, total: int, s: dict) -> str:
-    return {"capa": capa, "erro": interna, "correcao": interna, "chamada": chamada}[s["tipo"]](i, total, s)
+    return {"capa": capa, "erro": interna, "correcao": interna, "recurso": recurso, "chamada": chamada}[s["tipo"]](i, total, s)
 
 
 # ---------------------------------------------------------------- estilo
@@ -462,6 +599,56 @@ mark { color:#fff; background:#2F6BEA; padding:0 .1em; margin:0 -.03em; border-r
 .carimbo { position:absolute; z-index:44; font:900 56px/1 'Inter Display'; letter-spacing:.01em; text-transform:uppercase;
   color:#FF4D4F; background:#fff; border:6px solid #FF4D4F; border-radius:18px; padding:12px 28px 14px;
   transform:rotate(-8deg); box-shadow:0 20px 44px rgba(0,0,0,.4); }
+.onde { margin-top:18px; display:inline-flex; align-items:center; gap:10px; font:600 25px/1.25 'Inter'; color:#1D5BD8;
+  background:rgba(47,107,234,.10); padding:10px 18px 10px 14px; border-radius:12px; }
+.escuro .onde { color:#8DB2FF; background:rgba(141,178,255,.12); }
+.onde svg { width:26px; height:26px; flex:none; }
+.baloes { position:absolute; left:72px; top:860px; z-index:5; }
+.baloes-zoom { zoom:1.55; width:380px; }
+.wa-fundo.transparente { background:transparent; padding:0; gap:10px; }
+.baloes .wa-bal { box-shadow:0 14px 30px rgba(0,0,0,.35); }
+.wa { font-family:'Inter','Noto Color Emoji',sans-serif; color:#111B21; }
+.wa-cabeca { padding:16px 18px 6px; font-size:22px; }
+.wa-topo { display:flex; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid #E9EDEF; }
+.wa-topo .ic { width:22px; height:22px; }
+.wa-topo b { display:block; font-size:17px; }
+.wa-topo small { display:block; font-size:12.5px; color:#667781; }
+.wa-av { width:44px; height:44px; border-radius:50%; flex:none; display:grid; place-items:center; color:#fff; font:700 17px/1 'Inter'; }
+.wa-filtros { display:flex; gap:7px; padding:8px 14px 8px; }
+.wa-filtros span { font-size:13px; font-weight:600; padding:6px 11px; border-radius:999px; background:#F0F2F5; color:#54656F; white-space:nowrap; }
+.wa-filtros .on { background:#D9FDD3; color:#0A7C52; }
+.wa-conversa { display:flex; gap:12px; align-items:center; padding:10px 16px; }
+.wa-conversa + .wa-conversa { border-top:1px solid #F0F2F5; }
+.wa-conversa .meio { flex:1; min-width:0; }
+.wa-conversa b { font-size:16px; display:block; }
+.wa-conversa .msg { font-size:14px; color:#667781; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wa-conversa .hora { font-size:12px; color:#667781; align-self:flex-start; margin-top:3px; }
+.wa-etq { display:inline-block; font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; margin-top:5px; }
+.wa-fundo { background:#EFEAE2; padding:14px 14px 12px; display:flex; flex-direction:column; gap:7px; }
+.wa-bal { max-width:84%; padding:8px 11px 5px; border-radius:10px; font-size:15.5px; line-height:1.35; color:#111B21;
+  box-shadow:0 1px 1px rgba(0,0,0,.08); }
+.wa-bal.ele { align-self:flex-start; background:#fff; border-top-left-radius:3px; }
+.wa-bal.eu { align-self:flex-end; background:#D9FDD3; border-top-right-radius:3px; }
+.wa-bal small { display:block; text-align:right; font-size:11px; color:#667781; margin-top:2px; }
+.wa-bal u { color:#027EB5; }
+.wa-dia { align-self:center; font-size:12px; color:#54656F; background:#fff; padding:4px 10px; border-radius:8px; }
+.wa-campo { display:flex; align-items:center; gap:10px; padding:8px 10px; background:#F0F2F5; }
+.wa-campo .caixa { flex:1; background:#fff; border-radius:22px; padding:10px 14px; font-size:15.5px; line-height:1.35; color:#111B21; }
+.wa-campo .caixa.vazio { color:#8696A0; }
+.wa-campo .barra { font-weight:700; color:#111B21; padding:0 4px; }
+.wa-campo .enviar { width:44px; height:44px; border-radius:50%; background:#00A884; color:#fff; display:grid; place-items:center; flex:none; }
+.wa-campo .enviar svg { width:50%; height:50%; }
+.wa-sugestoes { background:#fff; border-top:1px solid #E9EDEF; }
+.wa-sug { padding:10px 16px; display:flex; gap:10px; align-items:baseline; border-bottom:1px solid #F0F2F5; }
+.wa-sug b { font-size:15px; color:#0A7C52; min-width:88px; }
+.wa-sug span { font-size:14px; color:#3B4A54; }
+.wa-cat-item { display:flex; gap:14px; align-items:center; padding:12px 16px; }
+.wa-cat-item + .wa-cat-item { border-top:1px solid #F0F2F5; }
+.wa-cat-item .foto { width:84px; height:84px; border-radius:10px; flex:none; }
+.wa-cat-item b { font-size:16.5px; display:block; }
+.wa-cat-item .desc { font-size:13.5px; color:#667781; margin-top:2px; }
+.wa-cat-item .preco { font-size:15.5px; font-weight:700; margin-top:5px; }
+.wa-cat-item .preco span { display:inline-block; }
 .carimbo.menor { font-size:46px; padding:10px 24px 12px; border-width:5px; }
 svg.anot { position:absolute; left:0; top:0; z-index:46; pointer-events:none; overflow:visible; }
 

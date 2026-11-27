@@ -38,12 +38,20 @@ Artes do Instagram [@socialmediaj](https://www.instagram.com/socialmediaj/) gera
   - `foto`: foto de fundo (`foto: nome-do-arquivo`, sem `.jpg`);
   - `foto_celular`: os dois.
 
-  Com `alternativa`, o gerador faz uma segunda versão da capa para comparar.
+  Com `alternativa`, o gerador faz uma segunda versão da capa para comparar. Na capa com foto:
+  - `foto_posicao: {largura, x, y}` enquadra a foto;
+  - `baloes` põe balões de conversa (`lado: ele` ou `eu`, `texto`, `hora`);
+  - `baloes_topo` define a altura dos balões.
 - `erro` e `correcao`: `n`, `titulo`, `texto` e `exemplo`, que é a tela de app desenhada:
   - `grade_catalogo`, `grade_variada`;
   - `direct_sem_resposta`, `bio_com_link`;
   - `busca_maps`, `ficha_google`.
+- `recurso` (série Modelo Pronto): `n`, `fundo` (`claro` ou `escuro`), `titulo`, `texto`, `onde` (linha "Onde fica") e `exemplo`:
+  - `etiquetas_whatsapp`, `respostas_rapidas`, `catalogo_servicos`;
+  - `mensagem_ausencia`, `link_curto`.
 - `chamada`: `rotulo`, `titulo`, `texto`, `palavra` (vai na caixa de comentário) e `ganhos` (lista com check).
+
+No YAML, `imagens: <pasta>` usa as fotos de outra pasta de `imagens/` (por exemplo, o banco de fotos de barbearia de 02/12).
 
 ## Dependências
 

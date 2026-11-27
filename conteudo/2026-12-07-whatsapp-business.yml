@@ -1,0 +1,69 @@
+slug: 2026-12-07-whatsapp-business
+data: 2026-12-07
+formato: carrossel
+serie: Modelo Pronto
+nicho: Barbearias
+palavra_chave: DIAGNÓSTICO
+imagens: 2026-12-02-barbearia
+legenda: |
+  Seu WhatsApp pode trabalhar por você enquanto você corta. Salva este post e ativa os 5 hoje: etiquetas, respostas rápidas, catálogo, mensagem de ausência e link curto. Tudo de graça, no app WhatsApp Business, na aba Ferramentas (em versões mais antigas, em Configurações › Ferramentas comerciais).
+
+  Comenta DIAGNÓSTICO que eu analiso o perfil da sua barbearia.
+
+  #barbeariadf #barbeariabrasilia #whatsappbusiness #negociolocal #socialmediadf
+telas:
+  - tipo: capa
+    rotulo: Modelo pronto · Barbearias
+    titulo: "5 coisas que o WhatsApp Business faz pela sua [barbearia]"
+    subtitulo: (e você nem sabe)
+    estilo: foto
+    foto: capa-barbeiro-celular
+    foto_posicao: {largura: 1400, x: -148, y: 0}
+    baloes_topo: 750
+    baloes:
+      - {lado: ele, texto: "Oi! Ainda dá pra marcar pra amanhã?", hora: "22:47"}
+      - {lado: eu, texto: "Oi! 👋 Agora estamos fechados, mas é só tocar no link e escolher o horário.", hora: "22:47"}
+  - tipo: recurso
+    n: 1
+    fundo: claro
+    titulo: "Etiquetas: [quem é quem] na sua lista"
+    texto: Novo cliente, agendado, voltar em 15 dias. Você filtra em 1 toque e não esquece ninguém.
+    onde: Ferramentas › Etiquetas
+    exemplo: etiquetas_whatsapp
+  - tipo: recurso
+    n: 2
+    fundo: escuro
+    titulo: "Respostas rápidas: [digita / e pronto]"
+    texto: Preço, endereço e horário salvos uma vez. Você responde em segundos, mesmo com a máquina na mão.
+    onde: Ferramentas › Respostas rápidas
+    exemplo: respostas_rapidas
+  - tipo: recurso
+    n: 3
+    fundo: claro
+    titulo: "Catálogo: [o preço já aparece]"
+    texto: Corte, barba e combo com foto, descrição e valor, dentro do próprio WhatsApp. O cliente escolhe antes de chamar.
+    onde: Ferramentas › Catálogo
+    exemplo: catalogo_servicos
+  - tipo: recurso
+    n: 4
+    fundo: escuro
+    titulo: "Ausência: responde [de porta fechada]"
+    texto: Fora do horário, o cliente recebe na hora o seu horário de atendimento e o link para agendar.
+    onde: Ferramentas › Mensagem de ausência
+    exemplo: mensagem_ausencia
+  - tipo: recurso
+    n: 5
+    fundo: claro
+    titulo: "Link curto: [a conversa já começa]"
+    texto: Coloca na bio do Instagram. O cliente toca e a mensagem já vem escrita.
+    onde: Ferramentas › Link curto
+    exemplo: link_curto
+  - tipo: chamada
+    rotulo: Diagnóstico gratuito
+    titulo: Quer que eu olhe o perfil da sua barbearia?
+    texto: Comenta a palavra abaixo e eu te mando a análise no Direct.
+    palavra: DIAGNÓSTICO
+    ganhos:
+      - 3 ajustes para o seu perfil
+      - em até 24 horas
+      - sem custo
