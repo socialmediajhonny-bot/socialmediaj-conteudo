@@ -1,0 +1,61 @@
+slug: 2026-12-09-otica
+data: 2026-12-09
+formato: carrossel
+serie: Erro da Semana
+nicho: Óticas
+palavra_chave: DIAGNÓSTICO
+# Fotos (ChatGPT, 30/11): imagens/2026-12-09-otica/capa-otica, otica-ajuste, otica-prova, otica-vitrine (.jpg).
+# Sem as fotos, os blocos entram desenhados.
+# Cuidado de regra: nada de "exame de vista" (prescrição é tema do conselho de oftalmologia).
+legenda: |
+  Postar todo dia ajuda pouco quando o post não ajuda o cliente a decidir. Salva este post e confere os 3 pontos no perfil da sua ótica.
+
+  Comenta DIAGNÓSTICO que eu analiso o perfil da sua ótica e te mando 3 ajustes, sem custo.
+
+  #oticadf #oticabrasilia #negociolocal #socialmediadf #metodomove
+telas:
+  - tipo: capa
+    rotulo: Erro da Semana · Óticas
+    titulo: "Sua ótica posta todo dia e [ninguém chama]?"
+    subtitulo: 3 erros que travam a venda no Instagram e como corrigir hoje
+    estilo: foto
+    foto: capa-otica
+  - tipo: erro
+    n: 1
+    titulo: Seu feed parece propaganda da marca
+    texto: Arte pronta do fornecedor é igual à de toda ótica da cidade. O cliente não vê a sua loja nem quem vai atender.
+    exemplo: grade_fornecedor
+  - tipo: correcao
+    n: 1
+    titulo: "A cada 3 posts, [1 da sua loja]"
+    texto: O atendente ajustando a armação, o cliente provando, a parede de armações. Gente de verdade passa confiança.
+    exemplo: grade_otica
+  - tipo: erro
+    n: 2
+    titulo: Preço só no direct
+    texto: '"Valores no direct" em todo post. Muita gente desiste antes de perguntar.'
+    exemplo: post_preco_direct
+  - tipo: correcao
+    n: 2
+    titulo: "[Faixa de preço] e parcelamento no post"
+    texto: '"Armação + lentes a partir de R$ 199, em até 10x" tira a dúvida antes da conversa.'
+    exemplo: post_preco
+  - tipo: erro
+    n: 3
+    titulo: A dúvida fica sem resposta
+    texto: Prazo da lente, garantia, se aceita receita de outro médico. Sem resposta no perfil, o cliente pergunta para outra ótica.
+    exemplo: comentarios_sem_resposta
+  - tipo: correcao
+    n: 3
+    titulo: "Destaques que [respondem antes]"
+    texto: Preços, Prazos, Garantia, Receita e Como chegar. O cliente chega na loja com a dúvida resolvida.
+    exemplo: destaques_duvidas
+  - tipo: chamada
+    rotulo: Diagnóstico gratuito
+    titulo: Quer que eu olhe o perfil da sua ótica?
+    texto: Comenta a palavra abaixo e eu te mando a análise no Direct.
+    palavra: DIAGNÓSTICO
+    ganhos:
+      - 3 ajustes para o seu perfil
+      - em até 24 horas
+      - sem custo

@@ -104,6 +104,11 @@ IC = {
     "aviao": svg('<path d="M56 8 L8 28 L28 34 L34 56 Z M28 34 L56 8"/>'),
     "engrenagem": svg('<circle cx="32" cy="32" r="9"/><path d="M32 6 v9 M32 49 v9 M6 32 h9 M49 32 h9 M13.6 13.6 l6.4 6.4 M44 44 l6.4 6.4 M13.6 50.4 l6.4 -6.4 M44 20 l6.4 -6.4"/>'),
     "camera": svg('<rect x="8" y="18" width="48" height="34" rx="7"/><circle cx="32" cy="35" r="10"/><path d="M22 18 l4-7 h12 l4 7"/>', sw=5),
+    "oculos": svg('<circle cx="19" cy="36" r="10"/><circle cx="45" cy="36" r="10"/><path d="M29 34 c2-2.5 4-2.5 6 0"/><path d="M9.5 32 L4 23 M54.5 32 L60 23"/>'),
+    "loja": svg('<path d="M8 26 h48 l-5-14 h-38z"/><path d="M13 26 v26 h38 v-26"/><path d="M27 52 v-14 h10 v14"/>'),
+    "receita": svg('<path d="M18 8 h20 l10 10 v38 h-30z"/><path d="M38 8 v10 h10"/><path d="M24 32 h16 M24 41 h16"/>'),
+    "coracao": svg('<path d="M32 53 C15 42 9 33 9 24 a11.5 11.5 0 0 1 23 -4 a11.5 11.5 0 0 1 23 4 c0 9 -6 18 -23 29z"/>'),
+    "balao": svg('<path d="M54 30 c0 12 -10 22 -23 22 c-4 0 -8 -1 -11 -3 l-10 3 3 -9 c-2 -4 -3 -8 -3 -13 c0 -12 10 -22 22 -22 s22 10 22 22z"/>'),
 }
 
 TONS = {
@@ -430,6 +435,118 @@ def link_curto(s: dict) -> str:
             'data-seta="#msg-pronta" data-de="baixo" data-ate="cima">1 toque e a<br>mensagem já<br>vem escrita</div>')
 
 
+# ---------------------------------------------------------------- óticas (carrossel de 09/12)
+
+def av_otica(classe: str = "avatar") -> str:
+    return f'<div class="{classe} av-otica"><div>{IC["oculos"]}</div></div>'
+
+
+ANUNCIOS = [("#111", "#fff", "COLEÇÃO", "VERÃO 27"), ("#E9E4DA", "#111", "NOVA", "LINHA SOL"),
+            ("#C8102E", "#fff", "ATÉ", "30% OFF"), ("#0E2A47", "#fff", "LANÇAMENTO", "ACETATO"),
+            ("#F2C200", "#111", "SÓ ESTE", "MÊS"), ("#111", "#F2C200", "BLACK", "WEEK"),
+            ("#E9E4DA", "#111", "COLEÇÃO", "2027"), ("#C8102E", "#fff", "LEVE 2", "PAGUE 1"),
+            ("#0E2A47", "#fff", "NOVA", "COLEÇÃO")]
+
+
+def anuncio(fundo: str, cor: str, linha1: str, linha2: str) -> str:
+    """Arte pronta de fornecedor, genérica (sem marca)."""
+    return (f'<div class="bloco anuncio" style="background:{fundo};color:{cor}">'
+            f'<small>{linha1}</small>{IC["oculos"]}<b>{linha2}</b></div>')
+
+
+def post_card(img: str, legenda: str, comentarios: str = "") -> str:
+    return (f'<div class="post-top">{av_otica("mini")}<b>suaotica</b><span class="ic">{IC["mais"]}</span></div>'
+            f'{img}<div class="post-acoes">{IC["coracao"]}{IC["balao"]}{IC["aviao"]}</div>'
+            f'<div class="post-leg">{legenda}</div>{comentarios}')
+
+
+def grade_fornecedor(s: dict) -> str:
+    tiles = "".join(anuncio(*a) for a in ANUNCIOS)
+    return (f'<div class="solto" style="left:72px;top:20px"><div class="card" style="width:470px;zoom:1.42">'
+            f'{abas()}<div class="ig-grid" id="g1">{tiles}</div></div></div>'
+            '<div class="carimbo" style="left:140px;top:300px">Igual a todas</div>'
+            '<div class="nota vermelha" style="left:790px;top:70px;transform:rotate(-5deg)" '
+            'data-seta="#g1" data-de="baixo" data-ate="dir">qual ótica<br>é essa?</div>')
+
+
+def grade_otica(s: dict) -> str:
+    azul = "#2F6BEA"
+    tiles = [
+        bloco("pessoa", "azul", "o atendente", id_="t-atendente", circulo=azul, imagem="otica-ajuste"),
+        bloco("oculos", "navy", "armação"),
+        bloco("pessoa", "quente", "prova no rosto", imagem="otica-prova"),
+        bloco("", "navy", "preço", miolo='<span class="preco">R$</span>'),
+        bloco("loja", "quente2", "a sua loja", id_="t-loja", circulo=azul, imagem="otica-vitrine"),
+        bloco("oculos", "azul", "lançamento"),
+        bloco("estrela", "dourado", "depoimento"),
+        bloco("oculos", "quente2", "armação"),
+        bloco("agenda", "azul", "prazos"),
+    ]
+    return (f'<div class="solto" style="left:350px;top:20px"><div class="card" style="width:470px;zoom:1.4">'
+            f'{abas()}<div class="ig-grid">{"".join(tiles)}</div></div></div>'
+            '<div class="nota azul" style="left:72px;top:96px;transform:rotate(-4deg)" '
+            'data-seta="#t-atendente" data-de="baixo" data-ate="esq">gente de<br>verdade,<br>na sua loja</div>')
+
+
+def post_preco_direct(s: dict) -> str:
+    img = ('<div class="post-img anuncio-grande" style="background:#111;color:#fff">'
+           f'<small>CHEGOU</small>{IC["oculos"]}<b>COLEÇÃO NOVA</b></div>')
+    leg = ('<b>suaotica</b> Chegou coleção nova! 😍 '
+           '<span class="linha-alvo" id="cap-direct" data-circulo="#FF4D4F" data-pad="10" data-pady="2">Valores no direct</span>')
+    com = ('<div class="ver-coment">Ver todos os 3 comentários</div><div class="coment">'
+           '<div><b>ana.lu</b> quanto?</div><div><b>marcos_r</b> valor?? 🙏</div><div><b>bia.s</b> manda o preço</div></div>')
+    return (f'<div class="solto" style="left:72px;top:10px"><div class="card post" style="width:470px;zoom:1.3">'
+            f'{post_card(img, leg, com)}</div></div>'
+            '<div class="carimbo menor" style="left:705px;top:150px">Sem preço</div>'
+            '<div class="nota vermelha" style="left:715px;top:420px;transform:rotate(-4deg)" '
+            'data-seta="#cap-direct" data-de="esq" data-ate="dir">e quem não<br>pergunta?</div>')
+
+
+def post_preco(s: dict) -> str:
+    azul = "#2F6BEA"
+    img = ('<div class="post-img preco-arte baixa"><small>ARMAÇÃO + LENTES</small>'
+           '<span class="apd">a partir de</span><b>R$ 199</b><span class="parc">em até 10x</span></div>')
+    leg = ('<b>suaotica</b> Óculos completo, armação + lentes:<br>'
+           f'<span class="linha-alvo" id="cap-preco" data-circulo="{azul}" data-pad="10" data-pady="2">a partir de R$ 199 em até 10x</span><br>'
+           'Chama no WhatsApp 👇')
+    return (f'<div class="solto" style="left:390px;top:0px"><div class="card post" style="width:470px;zoom:1.3">'
+            f'{post_card(img, leg)}</div></div>'
+            '<div class="nota azul" style="left:72px;top:150px;transform:rotate(-4deg)" '
+            'data-seta="#cap-preco" data-de="baixo" data-ate="esq">o cliente já<br>chega sabendo</div>')
+
+
+def comentarios_sem_resposta(s: dict) -> str:
+    img = f'<div class="post-img curta" style="background:{TONS["navy"]}">{IC["oculos"]}</div>'
+    leg = '<b>suaotica</b> Lentes antirreflexo com o melhor preço da região!'
+    com = ('<div class="coment">'
+           '<div id="com1"><b>carla.mendes</b> aceita receita de outro médico?<small>3 sem · Responder</small></div>'
+           '<div><b>joao.p</b> fica pronto em quantos dias?<small>2 sem · Responder</small></div>'
+           '<div><b>dri_souza</b> tem garantia na lente?<small>5 d · Responder</small></div></div>')
+    return (f'<div class="solto" style="left:72px;top:0px"><div class="card post" style="width:470px;zoom:1.36">'
+            f'{post_card(img, leg, com)}</div></div>'
+            '<div class="carimbo menor" style="left:640px;top:470px;transform:rotate(-5deg)">Ninguém<br>respondeu</div>'
+            '<div class="nota vermelha" style="left:730px;top:130px;transform:rotate(-4deg)" '
+            'data-seta="#com1" data-de="baixo" data-ate="dir">perguntou<br>pra outra<br>ótica</div>')
+
+
+def destaques_duvidas(s: dict) -> str:
+    azul = "#2F6BEA"
+    itens = [("Preços", '<span class="rs">R$</span>'), ("Prazos", IC["agenda"]), ("Garantia", IC["check"]),
+             ("Receita", IC["receita"]), ("Como chegar", IC["rota"])]
+    dqs = []
+    for nome, ic in itens:
+        attr = f' id="dq-prazos" data-circulo="{azul}" data-pad="8"' if nome == "Prazos" else ""
+        dqs.append(f'<div class="dq"{attr}><i><em>{ic}</em></i>{nome}</div>')
+    perfil = (f'<div class="perfil-mini">{av_otica("avatar pequeno")}<div><b>suaotica</b><span>Sua Ótica · Ótica</span></div></div>'
+              f'<div class="dq-row">{"".join(dqs)}</div>')
+    story = ('<div class="story"><div class="barra"></div><small>Prazos</small>'
+             '<b>Lente pronta em até 7 dias úteis</b><small>Multifocal: até 10 dias</small></div>')
+    return (f'<div class="solto" style="left:72px;top:20px"><div class="card" style="width:560px;zoom:1.4">{perfil}</div></div>'
+            f'<div class="solto" style="left:740px;top:330px"><div class="story-card" style="width:200px;zoom:1.3">{story}</div></div>'
+            '<div class="nota azul" style="left:110px;top:440px;transform:rotate(-4deg)" '
+            'data-seta="#dq-prazos" data-de="cima" data-ate="baixo">a dúvida já<br>vem respondida</div>')
+
+
 EXEMPLOS = {
     "etiquetas_whatsapp": etiquetas_whatsapp,
     "respostas_rapidas": respostas_rapidas,
@@ -442,6 +559,12 @@ EXEMPLOS = {
     "bio_com_link": bio_com_link,
     "busca_maps": busca_maps,
     "ficha_google": ficha_google,
+    "grade_fornecedor": grade_fornecedor,
+    "grade_otica": grade_otica,
+    "post_preco_direct": post_preco_direct,
+    "post_preco": post_preco,
+    "comentarios_sem_resposta": comentarios_sem_resposta,
+    "destaques_duvidas": destaques_duvidas,
 }
 
 
@@ -777,6 +900,47 @@ svg.anot { position:absolute; left:0; top:0; z-index:46; pointer-events:none; ov
 .mini-cinza { width:40px; height:40px; border-radius:50%; background:linear-gradient(160deg,#cfd6df,#9aa5b4); flex:none; }
 .comentario .kw { font:800 22px/1 'Inter'; color:#2F6BEA; letter-spacing:.02em; }
 .comentario .pub { margin-left:auto; font:700 16px/1 'Inter'; color:#0095F6; }
+
+/* óticas (09/12) */
+.mini.av-otica, .avatar.av-otica > div { background:radial-gradient(circle at 35% 30%, #2f5287, #0B1A2C 75%); color:#CFE0FA; }
+.bloco.anuncio { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; }
+.bloco.anuncio small { font:800 10.5px/1 'Inter'; letter-spacing:.16em; opacity:.85; }
+.bloco.anuncio b { font:900 18px/1 'Inter Display'; letter-spacing:.01em; }
+.bloco.anuncio > svg { width:46%; height:30%; }
+.post-top { display:flex; align-items:center; gap:10px; padding:12px 14px; font-size:15px; }
+.post-top .ic { margin-left:auto; display:grid; place-items:center; }
+.post-top .ic svg { width:24px; height:24px; }
+.post-img { height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#fff; }
+.post-img.curta { height:160px; }
+.post-img.baixa { height:250px; }
+.card.comentario .kw { margin-left:16px; }
+.post-img > svg { width:30%; height:30%; }
+.post-img.anuncio-grande small { font:800 16px/1 'Inter'; letter-spacing:.22em; }
+.post-img.anuncio-grande b { font:900 42px/1 'Inter Display'; letter-spacing:.01em; }
+.post-acoes { display:flex; gap:16px; padding:11px 14px 4px; color:#0B0F16; }
+.post-acoes svg { width:27px; height:27px; }
+.post-leg { padding:4px 14px 10px; font-size:15.5px; line-height:1.36; }
+.ver-coment { color:#8E8E8E; font-size:14px; padding:0 14px 8px; }
+.coment { display:flex; flex-direction:column; gap:11px; padding:2px 14px 16px; }
+.coment > div { font-size:15px; line-height:1.3; }
+.coment small { display:block; color:#8E8E8E; font-size:12.5px; margin-top:3px; }
+.preco-arte { gap:4px; background:radial-gradient(circle at 70% 20%, rgba(141,178,255,.35), rgba(141,178,255,0) 60%), linear-gradient(160deg,#1f375c,#0B1A2C); }
+.preco-arte small { font:800 15px/1 'Inter'; letter-spacing:.18em; color:#BFD0EA; margin-bottom:10px; }
+.preco-arte .apd { font:600 21px/1 'Inter'; }
+.preco-arte b { font:900 78px/1 'Inter Display'; letter-spacing:-.03em; }
+.preco-arte .parc { font:800 20px/1 'Inter'; background:#FFD84D; color:#0B1A2C; padding:8px 13px; border-radius:8px; margin-top:8px; }
+.dq-row { display:flex; gap:16px; padding:6px 20px 20px; }
+.dq { width:84px; text-align:center; font:500 12.5px/1.2 'Inter'; color:#0B0F16; }
+.dq i { display:block; width:84px; height:84px; border-radius:50%; border:2.5px solid #DBDBDB; padding:5px; margin-bottom:7px; }
+.dq i em { display:grid; place-items:center; width:100%; height:100%; border-radius:50%; font-style:normal;
+  background:linear-gradient(160deg,#1f375c,#0B1A2C); color:#fff; }
+.dq i em svg { width:52%; height:52%; }
+.dq .rs { font:800 22px/1 'Inter'; }
+.story { border-radius:18px; background:linear-gradient(170deg,#1f375c,#0B1A2C); color:#fff; padding:16px 16px 20px; height:300px;
+  display:flex; flex-direction:column; gap:12px; box-shadow:0 18px 40px rgba(0,0,0,.35); }
+.story .barra { height:3px; background:rgba(255,255,255,.45); border-radius:3px; margin-bottom:10px; }
+.story small { font:600 13px/1.25 'Inter'; color:#BFD0EA; }
+.story b { font:900 30px/1.05 'Inter Display'; letter-spacing:-.01em; }
 """
 
 # Desenha círculos "à caneta" e setas depois que a página monta. Também confere se o texto
