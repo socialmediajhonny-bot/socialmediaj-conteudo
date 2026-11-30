@@ -236,6 +236,9 @@ mark { background:%%ACCENT%%; color:#fff; padding:0 .14em; border-radius:.14em; 
 #cam img { display:block; }
 #cam svg { position:absolute; left:0; top:0; overflow:visible; }
 #notas { position:absolute; inset:0; pointer-events:none; }
+#aviso { position:absolute; right:24px; top:24px; z-index:6; font:800 22px/1 'Inter'; letter-spacing:.09em;
+  text-transform:uppercase; color:#0B1A2C; background:#FFD84D; padding:11px 15px 10px; border-radius:999px;
+  box-shadow:0 6px 18px rgba(0,0,0,.35); }
 .nota { position:absolute; white-space:nowrap; font:700 58px/1 'Caveat'; color:#fff; opacity:0;
   background:rgba(8,14,24,.86); padding:8px 20px 12px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.45); }
 .nota.vermelho { color:#FFB3B4; }
@@ -260,7 +263,7 @@ mark { background:%%ACCENT%%; color:#fff; padding:0 .14em; border-radius:.14em; 
 .comentario { margin-top:70px; display:flex; align-items:center; gap:22px; background:#fff; color:#0B0F16;
   border-radius:26px; padding:26px 30px; box-shadow:0 30px 80px rgba(0,0,0,.45); opacity:0; width:900px; }
 .comentario .av { width:72px; height:72px; border-radius:50%; flex:none; background:linear-gradient(135deg,#8DB2FF,#2F6BEA); }
-.comentario .campo { flex:1; font:500 34px/1 'Inter'; color:#737B86; }
+.comentario .campo { flex:1; padding-left:18px; font:500 34px/1 'Inter'; color:#737B86; }
 .comentario .kw { font:800 46px/1 'Inter'; color:%%ACCENT%%; letter-spacing:.02em; }
 .comentario .pub { font:700 32px/1 'Inter'; color:#0095F6; }
 #chamada svg { position:absolute; left:0; top:0; overflow:visible; pointer-events:none; }
@@ -482,6 +485,8 @@ def montar(dados: dict, tempos: dict, total: float, imagem: pathlib.Path, voz: l
         muda_html = '<div id="muda">' + "".join(
             f'<div class="item"><span class="ok">{CHECK}</span><span>{html.escape(i["texto"])}</span></div>'
             for i in dados["muda"]["itens"]) + "</div>"
+    # Selo fixo no canto do cartão (ex.: "perfil fictício"), visível o tempo todo.
+    aviso_html = f'<div id="aviso">{html.escape(dados["aviso"])}</div>' if dados.get("aviso") else ""
     chamada_html = ""
     if dados.get("chamada"):
         c = dados["chamada"]
@@ -512,6 +517,7 @@ def montar(dados: dict, tempos: dict, total: float, imagem: pathlib.Path, voz: l
       <svg id="tinta" width="{iw}" height="{ih}" viewBox="0 0 {iw} {ih}">{''.join(caminhos)}</svg>
     </div>
     <div id="notas">{notas_html}</div>
+    {aviso_html}
     {muda_html}
   </div>
   <div id="legenda"></div>

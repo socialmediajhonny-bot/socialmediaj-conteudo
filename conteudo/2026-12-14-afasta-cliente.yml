@@ -1,0 +1,99 @@
+# Erro da Semana: "Instagram que afasta cliente em 3 segundos" (Reel de tela, segunda 14/12)
+# Gere com: python gerador/reel.py conteudo/2026-12-14-afasta-cliente.yml
+# Perfil FICTÍCIO (imagens/2026-12-14-afasta-cliente/perfil.html -> perfil.png, via gerador/mock.py).
+# Os 3 sinais foram escolhidos para não repetir a semana 1 (bairro e link na bio em 02/12;
+# perfil parado no Perfil na Mesa #0).
+#
+# Tempos: "s4" = início da fala s4; "s4.fim" = fim dela; "s4+0.3" = 0,3 s depois do início.
+# Coordenadas: pixels da imagem do perfil (1080 x 2579).
+
+slug: 2026-12-14-afasta-cliente
+formato: reel
+serie: Erro da Semana
+selo: "Erro da Semana"
+arroba: "@socialmediaj"
+aviso: "Perfil fictício"
+imagem: imagens/2026-12-14-afasta-cliente/perfil.png
+audio: imagens/2026-12-14-afasta-cliente/narracao.wav
+voz: "Google AI Studio, Gemini 3.8 Flash TTS, voz Daro"
+segura_no_fim: 2.4
+capa: "Afasta cliente em [3 segundos]"  # espaço inquebrável: "3 segundos" na mesma linha
+capa_em: s2+0.4
+
+legenda: |-
+  Em 3 segundos o cliente decide se fica no seu perfil ou volta para o Google. Esses 3 sinais mandam ele embora antes de ver o seu trabalho.
+
+  Comenta DIAGNÓSTICO que eu olho o seu perfil e te mando 3 ajustes, sem custo.
+
+  O perfil do vídeo é fictício, criado para o exemplo.
+
+  #negociolocal #barbeariadf #socialmediadf #brasiliadf #metodomove
+
+falas:
+  - {id: s1, texto: "Tem Instagram que espanta cliente em três segundos.", legenda: ["Tem Instagram que espanta", "cliente em [3 segundos]."]}
+  - {id: s2, texto: "Olha este perfil.", legenda: ["Olha este perfil."]}
+  - {id: s3, texto: "Sinal um: foto e nome não dizem o que você faz.", legenda: ["Sinal um:", "foto e nome não dizem", "o que [você faz]."]}
+  - {id: s4, texto: "JR Oficial pode ser barbearia, lava-jato ou o perfil do seu sobrinho.", legenda: ["JR Oficial pode ser", "[barbearia], [lava-jato]", "ou o perfil do [seu sobrinho]."]}
+  - {id: s5, texto: "Sinal dois: promoção vencida no post fixado.", legenda: ["Sinal dois:", "[promoção vencida]", "no post fixado."]}
+  - {id: s6, texto: "Dia dos Pais fixado em dezembro é cartaz de agosto na vitrine.", legenda: ["Dia dos Pais fixado", "em [dezembro]", "é cartaz de agosto", "na [vitrine]."]}
+  - {id: s7, texto: "Sinal três: destaque abandonado.", legenda: ["Sinal três:", "[destaque abandonado]."]}
+  - {id: s8, texto: "Um Novidades sem novidade desde o ano passado.", legenda: ["Um Novidades", "sem [novidade]", "desde o ano passado."]}
+  - {id: s9, texto: "Quer saber se o seu tem algum desses?", legenda: []}
+  - {id: s10, texto: "Comenta diagnóstico que eu te mando três ajustes de graça.", legenda: []}
+
+titulos:
+  - {de: 0, ate: s3, texto: "Teste dos [3 segundos]"}
+  - {de: s3, ate: s5, texto: "{1} Não diz o que é"}
+  - {de: s5, ate: s7, texto: "{2} Promoção vencida"}
+  - {de: s7, ate: s9, texto: "{3} Destaque abandonado"}
+
+camera:
+  - {t: 0, x: 540, y: 560, z: 0.98}
+  - {t: s3, x: 540, y: 520, z: 1.05}
+  - {t: s3+0.7, x: 300, y: 330, z: 1.6}
+  - {t: s5, x: 300, y: 330, z: 1.6}
+  - {t: s5+0.7, x: 300, y: 1390, z: 1.7}
+  - {t: s7, x: 300, y: 1390, z: 1.7}
+  - {t: s7+0.7, x: 335, y: 905, z: 1.55}
+  - {t: s9, x: 335, y: 905, z: 1.55}
+  - {t: s9+1.2, x: 540, y: 1150, z: 0.85}
+
+foco:
+  - {t: 0, caixa: [28, 92, 520, 452], a: 0}
+  - {t: s3+0.3, caixa: [28, 92, 520, 452], a: 0}
+  - {t: s3+0.7, caixa: [28, 92, 520, 452], a: 0.55}
+  - {t: s5, caixa: [28, 92, 520, 452], a: 0.55}
+  - {t: s5+0.6, caixa: [0, 1142, 358, 1619], a: 0.6}
+  - {t: s7, caixa: [0, 1142, 358, 1619], a: 0.6}
+  - {t: s7+0.6, caixa: [24, 778, 646, 1012], a: 0.6}
+  - {t: s8, caixa: [24, 778, 646, 1012], a: 0.6}
+  - {t: s8+0.5, caixa: [240, 780, 430, 1010], a: 0.6}
+  - {t: s9, caixa: [240, 780, 430, 1010], a: 0.6}
+  - {t: s9+0.4, caixa: [240, 780, 430, 1010], a: 0}
+
+marcas:
+  # Sinal 1: foto e nome (tempos encaixados na narração de 30/11, 29,8 s)
+  - {tipo: circulo, alvo: [44, 204, 280, 440], pad: 14, t: s3+0.85, cor: vermelho, some: s5}
+  - {tipo: circulo, alvo: [316, 222, 498, 268], pad: 14, t: s3+1.35, cor: vermelho, some: s5}
+  - {tipo: nota, texto: "barbearia?", pos: [150, 500], alinha: centro, t: s4+1.45, some: s5, gira: -5}
+  - {tipo: nota, texto: "lava-jato?", pos: [430, 545], alinha: centro, t: s4+2.15, some: s5, gira: 3}
+  - {tipo: nota, texto: "sobrinho?", pos: [210, 595], alinha: centro, t: s4+3.5, some: s5, gira: -2}
+  # Sinal 2: promoção vencida no fixado
+  - {tipo: circulo, alvo: [62, 1578, 296, 1605], pad: 12, t: s5+1.2, cor: vermelho, some: s7}
+  - {tipo: circulo, alvo: [294, 1150, 350, 1206], pad: 10, t: s5+2.0, cor: azul, some: s7}
+  - {tipo: nota, texto: "fixado", pos: [384, 1160], alinha: esq, t: s5+2.3, some: s7, gira: -4}
+  - {tipo: nota, texto: "venceu em agosto", pos: [482, 1470], alinha: centro, t: s6+2.3, some: s7, gira: -3}
+  # Sinal 3: destaques abandonados ("Destaques" = nome padrão; "Novidades" parado)
+  - {tipo: circulo, alvo: [40, 790, 206, 956], pad: 10, t: s7+0.5, cor: vermelho, some: s8+0.2}
+  - {tipo: circulo, alvo: [464, 790, 630, 956], pad: 10, t: s7+0.8, cor: vermelho, some: s8+0.2}
+  - {tipo: nota, texto: "nome padrão", pos: [335, 1045], alinha: centro, t: s7+1.2, some: s8+0.2, gira: -3}
+  - {tipo: circulo, alvo: [252, 790, 418, 956], pad: 10, t: s8+0.3, cor: vermelho, some: s9}
+  - {tipo: nota, texto: "último story: 2025", pos: [335, 1060], alinha: centro, t: s8+1.2, some: s9, gira: 2}
+
+chamada:
+  de: s9
+  titulo: "Seu perfil tem [algum desses]?"
+  palavra: DIAGNÓSTICO
+  palavra_em: s10
+  apoio: "Te mando 3 ajustes no Direct, de graça."
+  apoio_em: s10+0.45
