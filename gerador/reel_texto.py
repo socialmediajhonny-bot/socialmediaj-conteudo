@@ -151,7 +151,7 @@ mark { background:%%ACCENT%%; color:#fff; padding:0 .14em; border-radius:.14em; 
 .comentario { position:absolute; left:60px; width:930px; top:800px; display:flex; align-items:center; gap:22px; background:#fff;
   color:#0B0F16; border-radius:26px; padding:26px 30px; box-shadow:0 30px 80px rgba(0,0,0,.45); opacity:0; z-index:3; }
 .comentario .av { width:72px; height:72px; border-radius:50%; flex:none; background:linear-gradient(135deg,#8DB2FF,#2F6BEA); }
-.comentario .campo { flex:1; }
+.comentario .campo { flex:1; padding-left:18px; }
 .comentario .kw { font:800 46px/1 'Inter'; color:%%ACCENT%%; letter-spacing:.02em; }
 .comentario .pub { font:700 32px/1 'Inter'; color:#0095F6; }
 .ganhos { position:absolute; left:60px; right:60px; top:1010px; list-style:none; z-index:3; }
@@ -159,6 +159,29 @@ mark { background:%%ACCENT%%; color:#fff; padding:0 .14em; border-radius:.14em; 
 .ganhos li + li { margin-top:30px; }
 .ganhos .ok { flex:none; width:60px; height:60px; border-radius:50%; background:%%ACCENT%%; display:grid; place-items:center; }
 .ganhos .ok svg { width:34px; height:34px; }
+
+/* placar */
+.pl-cards { position:absolute; left:60px; right:60px; top:440px; display:grid; grid-template-columns:1fr 1fr; gap:24px; z-index:3; }
+.pl-card { position:relative; height:400px; border-radius:28px; overflow:hidden; box-shadow:0 30px 70px rgba(0,0,0,.45); opacity:0; }
+.pl-card img { width:100%; height:100%; object-fit:cover; display:block; }
+.pl-card::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(8,14,24,0) 50%, rgba(8,14,24,.88) 100%); }
+.pl-nome { position:absolute; left:26px; bottom:24px; z-index:2; font:900 46px/1 'Inter Display'; letter-spacing:-.02em; }
+.pl-tabela { position:absolute; left:60px; right:60px; top:868px; z-index:3; }
+.pl-linha { position:relative; display:grid; grid-template-columns:1fr 1fr; column-gap:24px; padding-top:38px; }
+.pl-linha + .pl-linha { margin-top:12px; border-top:2px solid rgba(255,255,255,.08); }
+.pl-rot { position:absolute; left:0; right:0; top:8px; text-align:center; font:800 24px/1 'Inter'; letter-spacing:.14em;
+  text-transform:uppercase; color:%%SILVER%%; opacity:0; }
+.pl-cel { position:relative; height:70px; }
+.pl-cel > span { position:absolute; inset:0; display:grid; place-items:center; font:900 62px/1 'Inter Display'; letter-spacing:-.03em; opacity:0; }
+.pl-cel b { font-weight:900; }
+.pl-q { color:%%ACCENT_ON_NAVY%%; }
+.pl-bom { color:#4ADE80; }
+.pl-ruim { color:#FF7A7A; }
+.pl-fic { top:1372px; left:60px; }
+body.capa .titulo-cena { top:350px; }
+body.capa .pl-cards { top:470px; }
+body.capa .pl-tabela { top:898px; }
+body.capa .pl-fic { top:1396px; }
 
 #legenda { position:absolute; left:60px; width:880px; top:1410px; height:190px; display:flex; align-items:center;
   justify-content:center; text-align:center; z-index:30; font-family:'Inter Display'; font-weight:900; font-size:68px;
@@ -324,6 +347,40 @@ def montar(dados: dict, T, legendas: list, total: float) -> str:
                 f'<div class="comentario"{anim(kw_em - 0.05, None, "pop", 0.25)}><span class="av"></span><span class="campo">'
                 f'<span class="kw" data-circulo="{ACCENT}" data-circulo-em="{kw_em + 0.3:.3f}">{html.escape(c["palavra"])}</span>'
                 f'</span><span class="pub">Publicar</span></div><ul class="ganhos">{ganhos}</ul></div>')
+        elif tipo == "placar":
+            # Comparação A x B: duas fotos e uma tabela cujos valores entram com a fala.
+            # Linha com oculto_em mostra "???" até o valor entrar; destaque (a ou b) pinta o lado bom de verde.
+            titulos = c.get("titulos") or [{"t": c.get("de", 0), "texto": c["titulo"]}]
+            tit = "".join(
+                f'<div class="titulo-cena"{anim(T(x["t"]), T(x["ate"]) if x.get("ate") is not None else None, "sobe", 0.3)}>'
+                f'{marcar(x["texto"])}</div>' for x in titulos)
+            cards = "".join(
+                f'<div class="pl-card"{anim(T(l.get("t", 0)), None, "sobe", 0.3)}>'
+                f'<img src="{uri(achar_foto(pasta, l["foto"]))}" style="object-position:{l.get("posicao", "50% 50%")}"><span class="pl-nome">{html.escape(l["nome"])}</span></div>'
+                for l in c["lados"])
+            linhas = []
+            for ln in c["linhas"]:
+                celulas = []
+                for k in ("a", "b"):
+                    t_val = T(ln[f"t_{k}"])
+                    cls = "pl-val"
+                    if ln.get("destaque"):
+                        cls += " pl-bom" if ln["destaque"] == k else " pl-ruim"
+                    texto_val = html.escape(str(ln[k]))
+                    if ln.get("destaque") == k and ln.get("circulo_em") is not None:
+                        texto_val = f'<b data-circulo="#4ADE80" data-circulo-em="{T(ln["circulo_em"]):.3f}">{texto_val}</b>'
+                    oculto = ""
+                    if ln.get("oculto_em") is not None:
+                        t_q = T(ln["oculto_em"]) + (0.15 if k == "b" else 0)
+                        oculto = f'<span class="pl-q"{anim(t_q, t_val - 0.05, "pop", 0.22)}>???</span>'
+                    celulas.append(f'<div class="pl-cel">{oculto}<span class="{cls}"{anim(t_val, None, "pop", 0.25)}>{texto_val}</span></div>')
+                t_rot = T(ln["t_a"]) if ln.get("oculto_em") is None else min(T(ln["t_a"]), T(ln["oculto_em"]))
+                linhas.append(f'<div class="pl-linha"><div class="pl-rot"{anim(max(t_rot - 0.1, 0), None, "fade", 0.25)}>'
+                              f'{html.escape(ln["rotulo"])}</div>{"".join(celulas)}</div>')
+            partes.append(
+                f'<div class="cena fundo-navy"{cena_anim}>{tit}'
+                f'<div class="pl-cards">{cards}</div><div class="pl-tabela">{"".join(linhas)}</div>'
+                f'<div class="ficticio pl-fic"{anim(de + 0.4, None, "fade", 0.3)}>{html.escape(c.get("aviso", "valores de exemplo"))}</div></div>')
         else:
             raise ValueError(f"tipo de cena desconhecido: {tipo}")
     caveat = "data:font/ttf;base64," + base64.b64encode(FONTE_MAO.read_bytes()).decode()

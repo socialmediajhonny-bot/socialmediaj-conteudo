@@ -1,0 +1,83 @@
+# Erro da Semana para personal trainer: "Personal A x Personal B" (Reel de texto, quarta 16/12)
+# Adaptação da linha 4 do banco de ideias (placar com o resultado escondido até o fim).
+# Gere com: python gerador/reel_texto.py conteudo/2026-12-16-personal.yml
+#
+# Tempos: "s4" = início da fala s4; "s4.fim" = fim dela; "s4+0.3"; "s2:cinquenta" = quando a palavra começa.
+# Conta: A = R$ 50 x 40 aulas = R$ 2.000; B = R$ 100 x 20 aulas = R$ 2.000. B trabalha 20 h a menos.
+# Cuidado de regra (CREF): nada de antes e depois de corpo de aluno nem promessa de resultado.
+
+slug: 2026-12-16-personal
+formato: reel_texto
+selo: "Erro da Semana"
+pasta_fotos: imagens/2026-12-16-personal
+audio: imagens/2026-12-16-personal/narracao.wav
+voz: "Google AI Studio, Gemini 3.8 Flash TTS, voz Daro"
+segura_no_fim: 2.5
+capa_em: s4+0.8
+
+legenda: |-
+  Personal que cobra pouco precisa de mais aula para fechar o mês, e a agenda lota antes do faturamento crescer. O Instagram é onde o aluno decide se o seu preço vale.
+
+  Comenta DIAGNÓSTICO que eu olho o seu perfil e te mando 3 ajustes, sem custo.
+
+  Os valores do vídeo são um exemplo.
+
+  #personaltrainer #personaltrainerdf #brasiliadf #socialmediadf #metodomove
+
+falas:
+  - {id: s1, texto: "Dois personais, mesma cidade."}
+  - {id: s2, texto: "O personal A cobra cinquenta reais por aula e dá quarenta aulas por semana.", legenda: ["O personal A cobra [R$ 50] por aula", "e dá [40 aulas] por semana."]}
+  - {id: s3, texto: "O personal B cobra cem reais e dá vinte.", legenda: ["O personal B cobra [R$ 100]", "e dá [20]."]}
+  - {id: s4, texto: "Quem fatura mais?"}
+  - {id: s5, texto: "Os dois: dois mil reais por semana.", legenda: ["Os dois:", "[R$ 2.000] por semana."]}
+  - {id: s6, texto: "Só que o B trabalha metade das horas.", legenda: ["Só que o B trabalha", "[metade] das horas."]}
+  - {id: s7, texto: "São vinte horas livres por semana.", legenda: ["São [20 horas livres]", "por semana."]}
+  - {id: s8, texto: "O que ajuda o B a cobrar o dobro?", legenda: []}
+  - {id: s9, texto: "Um Instagram que mostra o método, o acompanhamento e quem já treina com ele.", legenda: []}
+  - {id: s10, texto: "O seu Instagram sustenta o seu preço?", legenda: []}
+  - {id: s11, texto: "Comenta diagnóstico", legenda: []}
+  - {id: s12, texto: "que eu te mando três ajustes, de graça.", legenda: []}
+
+cenas:
+  - tipo: placar
+    de: 0
+    ate: s8
+    titulos:
+      - {t: 0, ate: s4, texto: "Personal A [x] B"}
+      - {t: s4, texto: "Quem fatura [mais]?"}
+    lados:
+      - {nome: "Personal A", foto: personal-a, t: 0.1, posicao: "50% 30%"}
+      - {nome: "Personal B", foto: personal-b, t: 0.35, posicao: "50% 10%"}
+    linhas:
+      - {rotulo: "Aula", a: "R$ 50", b: "R$ 100", t_a: "s2:cinquenta", t_b: "s3:cem"}
+      - {rotulo: "Aulas por semana", a: "40", b: "20", t_a: "s2:quarenta", t_b: "s3:vinte"}
+      - {rotulo: "Faturamento", a: "R$ 2.000", b: "R$ 2.000", oculto_em: s4, t_a: s5+0.45, t_b: s5+0.6}
+      - {rotulo: "Horas por semana", a: "40 h", b: "20 h", t_a: s6+0.3, t_b: s6+0.6, destaque: b, circulo_em: s7+0.15}
+
+  - tipo: foto_texto
+    de: s8
+    ate: s9
+    foto: personal-b
+    posicao: baixo
+    linhas:
+      - {t: s8, texto: "O que ajuda o B a cobrar [o dobro]?"}
+
+  - tipo: lista
+    de: s9
+    ate: s10
+    titulo: "Um Instagram que [mostra]:"
+    titulo_em: s9
+    itens:
+      - {letra: "1", texto: "Método de trabalho", t: "s9:método"}
+      - {letra: "2", texto: "Acompanhamento do aluno", t: "s9:acompanhamento"}
+      - {letra: "3", texto: "Alunos que já treinam", t: "s9:quem"}
+
+  - tipo: chamada
+    de: s10
+    titulo: "O seu Instagram [sustenta] o seu preço?"
+    palavra: DIAGNÓSTICO
+    palavra_em: s11
+    ganhos:
+      - {texto: "3 ajustes para o seu perfil", t: s12}
+      - {texto: "Em até 24 horas", t: s12+0.4}
+      - {texto: "Sem custo", t: "s12:graça"}
