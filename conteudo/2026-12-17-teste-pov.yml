@@ -1,0 +1,61 @@
+# Reel de TESTE (Instagram mostra primeiro só para quem não segue). Quinta, 17/12.
+# Sem narração: o Jhonny escolhe um áudio em alta no app na hora de publicar.
+# Objetivo: envio por direct (o sinal que mais leva Reel a quem não segue). Tempos em segundos.
+# Gere com: python gerador/reel_texto.py conteudo/2026-12-17-teste-pov.yml --sem-audio
+
+slug: 2026-12-17-teste-pov
+formato: reel_texto
+selo: "@socialmediaj"
+pasta_fotos: imagens/2026-11-30-apresentacao
+segura_no_fim: 13.6
+capa_em: 1.7
+
+legenda: |-
+  Postar todo dia cansa, e o WhatsApp parado cansa mais. Em muito perfil de negócio aqui do DF faltam as mesmas 3 coisas no post.
+
+  Manda para aquele amigo que tem negócio e posta todo dia.
+
+  Quer saber o que falta no seu? Comenta DIAGNÓSTICO.
+
+  #negociolocal #brasiliadf #empreendedorismodf #whatsappbusiness
+
+falas:
+  - {id: s1, texto: "fim"}
+
+cenas:
+  - tipo: foto_texto
+    de: 0
+    ate: 2.6
+    foto: restaurante
+    posicao: baixo
+    linhas:
+      - {t: 0, texto: "POV: você posta [todo dia]"}
+      - {t: 1.0, texto: "e o WhatsApp não toca."}
+
+  - tipo: lista
+    grande: true
+    de: 2.6
+    ate: 7.6
+    titulo: "O que falta no [post]:"
+    titulo_em: 2.6
+    itens:
+      - {letra: "1", texto: "Oferta clara: o quê, quanto e onde", t: 3.1}
+      - {letra: "2", texto: "Chamada direta para o WhatsApp", t: 4.4}
+      - {letra: "3", texto: "Link do WhatsApp na bio", t: 5.7}
+
+  - tipo: whatsapp
+    de: 7.6
+    ate: 10.6
+    titulo: "Post assim vira [conversa]"
+    conversas:
+      - {nome: "Cliente da barbearia", msg: "Vi no Instagram. Tem horário hoje?", hora: "18:02", t: 7.9}
+      - {nome: "Cliente do restaurante", msg: "Entrega no Guará?", hora: "18:05", t: 8.4}
+      - {nome: "Cliente da ótica", msg: "Quanto fica a armação do post?", hora: "18:09", t: 8.9}
+
+  - tipo: cartao
+    de: 10.6
+    titulo: "Manda pra quem posta [todo dia]"
+    apoio: "e ainda espera o cliente chamar."
+    apoio_em: 11.1
+    local: "Brasília-DF"
+    local_em: 11.4

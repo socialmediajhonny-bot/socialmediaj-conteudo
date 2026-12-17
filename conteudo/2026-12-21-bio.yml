@@ -1,0 +1,83 @@
+slug: 2026-12-21-bio
+data: 2026-12-21
+formato: carrossel
+serie: Modelo Pronto
+nicho: Negócio local (barbearia, ótica, restaurante, salão)
+palavra_chave: DIAGNÓSTICO
+imagens: 2026-12-02-barbearia
+# Ideia do calendário (21/12): "Bio que vende em 3 linhas: modelo para copiar".
+# Capa sem foto: o perfil fictício no celular, com a bio fraca circulada.
+legenda: |
+  Quem chega no seu perfil lê a bio antes de qualquer post. Em poucos segundos a pessoa precisa entender o que você faz, onde fica e como falar com você. Se ficar alguma dúvida, ela volta para a busca.
+
+  Salva este post e reescreve a sua bio hoje com o modelo das 3 linhas.
+
+  Comenta DIAGNÓSTICO que eu analiso o perfil do seu negócio e te mando 3 ajustes, sem custo.
+
+  #negociolocal #brasiliadf #socialmediadf #bioinstagram #metodomove
+telas:
+  - tipo: capa
+    rotulo: Modelo Pronto · Bio
+    titulo: "Sua bio responde [3 perguntas]?"
+    subtitulo: modelo para copiar, em 3 linhas
+    estilo: celular
+    celular: {left: 127, top: 560, escala: 1.25}
+    circulos: [bio-capa]
+    notas:
+      - {texto: "sem endereço\ne sem link", alvo: "#bio-capa", left: 735, top: 905, de: esq, ate: dir}
+  - tipo: recurso
+    etiqueta: Linha 1
+    fundo: claro
+    titulo: "O que você faz e [para quem]"
+    texto: O serviço principal, em poucas palavras. Quem chega pela primeira vez sabe na hora se está no lugar certo.
+    exemplo: bio_passo
+    linha: 1
+    lado: dir
+    nota: "entendeu\nem 1 segundo"
+  - tipo: recurso
+    etiqueta: Linha 2
+    fundo: escuro
+    titulo: "Onde fica e [por que confiar]"
+    texto: "O bairro e uma prova rápida: nota no Google, anos de casa, clientes atendidos."
+    exemplo: bio_passo
+    linha: 2
+    lado: esq
+    nota: "perto e\nbem avaliado"
+    nota_pos: {top: 330, de: esq}
+  - tipo: recurso
+    etiqueta: Linha 3
+    fundo: claro
+    titulo: "O que fazer [agora]"
+    texto: Uma ação só, com o link do WhatsApp logo abaixo. Quem quer agendar não precisa procurar.
+    exemplo: bio_passo
+    linha: 3
+    lado: dir
+    nota: "1 toque e\na conversa\ncomeça"
+  - tipo: recurso
+    etiqueta: Antes e depois
+    fundo: escuro
+    titulo: "A mesma barbearia, [3 linhas depois]"
+    texto: Mesmo serviço, mesmo endereço. Muda o que o cliente entende nos primeiros segundos.
+    exemplo: bio_antes_depois
+  - tipo: recurso
+    etiqueta: Modelo
+    fundo: claro
+    titulo: "O modelo [para copiar]"
+    texto: Troque o que está em azul pelo seu negócio. As 3 linhas cabem nos 150 caracteres da bio.
+    onde: Perfil › Editar perfil › Bio
+    exemplo: bio_molde
+  - tipo: recurso
+    etiqueta: Exemplos
+    fundo: escuro
+    titulo: "Serve para [qualquer negócio]"
+    texto: "Ótica, restaurante, salão: a ordem é a mesma, só mudam as palavras."
+    exemplo: bios_exemplos
+  - tipo: chamada
+    rotulo: Diagnóstico gratuito
+    titulo: Quer que eu olhe a bio do seu negócio?
+    texto: Comenta a palavra abaixo e eu te mando a análise do perfil no Direct.
+    palavra: DIAGNÓSTICO
+    ganhos:
+      - 3 ajustes para o seu perfil
+      - em até 24 horas
+      - sem custo

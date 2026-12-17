@@ -144,6 +144,11 @@ mark { background:%%ACCENT%%; color:#fff; padding:0 .14em; border-radius:.14em; 
   font-family:'Inter Display'; font-weight:900; font-size:72px; letter-spacing:-.02em; color:#fff; }
 .item span { font:600 48px/1.12 'Inter'; letter-spacing:-.015em; color:#E8ECF3; }
 .item .ini { font-weight:800; color:%%ACCENT_ON_NAVY%%; }
+/* lista grande (Reels sem narração, em que o texto é o conteúdo) */
+.grande .itens { top:700px; }
+.grande .item + .item { margin-top:70px; }
+.grande .letra { width:136px; height:136px; font-size:68px; }
+.grande .item span { font-size:64px; line-height:1.1; }
 
 /* chamada */
 .ch-titulo { position:absolute; left:60px; right:60px; top:420px; font-family:'Inter Display'; font-weight:900; font-size:108px;
@@ -332,8 +337,9 @@ def montar(dados: dict, T, legendas: list, total: float) -> str:
             itens = "".join(
                 f'<div class="item"{anim(T(it["t"]), None, "direita", 0.28)}><span class="letra">{html.escape(it["letra"])}</span>'
                 f'<span>{item_html(it["texto"])}</span></div>' for it in c["itens"])
+            grande = " grande" if c.get("grande") else ""
             partes.append(
-                f'<div class="cena fundo-navy"{cena_anim}>'
+                f'<div class="cena fundo-navy{grande}"{cena_anim}>'
                 f'<div class="titulo-cena"{anim(T(c.get("titulo_em", c.get("de", 0))), None, "sobe", 0.3)}>{marcar(c["titulo"])}</div>'
                 f'<div class="itens">{itens}</div></div>')
         elif tipo == "chamada":

@@ -109,6 +109,7 @@ IC = {
     "receita": svg('<path d="M18 8 h20 l10 10 v38 h-30z"/><path d="M38 8 v10 h10"/><path d="M24 32 h16 M24 41 h16"/>'),
     "coracao": svg('<path d="M32 53 C15 42 9 33 9 24 a11.5 11.5 0 0 1 23 -4 a11.5 11.5 0 0 1 23 4 c0 9 -6 18 -23 29z"/>'),
     "balao": svg('<path d="M54 30 c0 12 -10 22 -23 22 c-4 0 -8 -1 -11 -3 l-10 3 3 -9 c-2 -4 -3 -8 -3 -13 c0 -12 10 -22 22 -22 s22 10 22 22z"/>'),
+    "talher": svg('<path d="M16 8 v15 c0 5 3 8 7 8 s7 -3 7 -8 v-15 M23 8 v48"/><path d="M46 56 V8 c-7 4 -10 13 -10 22 c0 4 4 6 10 6"/>'),
 }
 
 TONS = {
@@ -188,18 +189,28 @@ def celular(conteudo: str) -> str:
     return f'<div class="celular"><div class="tela">{conteudo}</div></div>'
 
 
-def perfil_capa() -> str:
+def perfil_capa(circulos: tuple[str, ...] = ("bio-capa", "linha1"), folga: int = 0) -> str:
+    """Perfil fictício da capa. circulos diz quais partes ganham círculo vermelho:
+    bio-l1 (linha do serviço), bio-capa (linha "Agende pelo direct") e linha1 (primeira linha da grade).
+    folga alarga os círculos das linhas da bio, em px."""
+    def cir(id_: str, pad: int, pady: int) -> str:
+        if id_ not in circulos:
+            return ""
+        if id_.startswith("bio"):
+            pad, pady = pad + folga, pady + folga // 2
+        return f' data-circulo="#FF4D4F" data-pad="{pad}" data-pady="{pady}"'
+
     cortes = [bloco("tesoura" if k % 2 == 0 else "maquina", "quente" if k % 3 else "quente2", imagem=f"cortes-{k + 1}")
               for k in range(9)]
     return ('<div class="ig">' + status_bar()
             + f'<div class="ig-nav"><span class="ic">{IC["voltar"]}</span><b>suabarbearia</b><span class="ic">{IC["mais"]}</span></div>'
             + cabecalho_perfil()
             + '<div class="ig-bio"><b>Sua Barbearia</b><span class="cat">Barbearia</span>'
-            '<span>✂️ Cortes masculinos</span>'
-            '<span class="linha-alvo" id="bio-capa" data-circulo="#FF4D4F" data-pad="8" data-pady="0">Agende pelo direct</span></div>'
+            f'<span class="linha-alvo" id="bio-l1"{cir("bio-l1", 8, 0)}>✂️ Cortes masculinos</span>'
+            f'<span class="linha-alvo" id="bio-capa"{cir("bio-capa", 8, 0)}>Agende pelo direct</span></div>'
             '<div class="ig-btns"><span class="azul">Seguir</span><span>Mensagem</span></div>'
             + abas()
-            + f'<div class="ig-grid" id="linha1" data-circulo="#FF4D4F" data-pad="10" data-pady="4">{"".join(cortes[:3])}</div>'
+            + f'<div class="ig-grid" id="linha1"{cir("linha1", 10, 4)}>{"".join(cortes[:3])}</div>'
             + f'<div class="ig-grid">{"".join(cortes[3:])}</div></div>')
 
 
@@ -547,7 +558,128 @@ def destaques_duvidas(s: dict) -> str:
             'data-seta="#dq-prazos" data-de="cima" data-ate="baixo">a dúvida já<br>vem respondida</div>')
 
 
+# ---------------------------------------------------------------- bio em 3 linhas (carrossel de 21/12)
+
+def nota(n: dict) -> str:
+    """Nota à mão descrita no YAML: texto (\\n quebra a linha), left e top; opcionais: alvo (seletor da seta),
+    de e ate (lados da seta), rot (graus) e cor (vermelha ou azul)."""
+    corpo = "<br>".join(html.escape(parte) for parte in str(n["texto"]).split("\n"))
+    seta = ""
+    if n.get("alvo"):
+        seta = ' data-seta="{}" data-de="{}" data-ate="{}"'.format(n["alvo"], n.get("de", "esq"), n.get("ate", "dir"))
+    estilo = "left:{}px;top:{}px;transform:rotate({}deg)".format(n["left"], n["top"], n.get("rot", -5))
+    return f'<div class="nota {n.get("cor", "vermelha")}" style="{estilo}"{seta}>{corpo}</div>'
+
+
+BIO_BARBEARIA = {
+    "linhas": ["✂️ Corte e barba masculina com hora marcada",
+               "📍 Taguatinga Norte · ⭐ 4,9 no Google",
+               "👇 Agende seu horário pelo WhatsApp"],
+    "link": "wa.me/message/X7K2BARB",
+}
+
+
+def perfil_mini(icone: str = "tesoura", handle: str = "suabarbearia", nome: str = "Sua Barbearia · Barbearia",
+                cores: tuple[str, str] | None = None) -> str:
+    fundo = f' style="background:radial-gradient(circle at 35% 30%, {cores[0]}, {cores[1]} 75%)"' if cores else ""
+    return (f'<div class="perfil-mini"><div class="avatar pequeno"><div{fundo}>{IC[icone]}</div></div>'
+            f'<div><b>{html.escape(handle)}</b><span>{html.escape(nome)}</span></div></div>')
+
+
+def bio_passo(s: dict) -> str:
+    """Perfil da barbearia com a bio montada até a linha s['linha']; a linha da vez ganha círculo
+    e as seguintes aparecem como traços cinza, ainda por escrever."""
+    linha = int(s.get("linha", 1))
+    larguras = [86, 68, 74]
+    partes = []
+    for k, t in enumerate(BIO_BARBEARIA["linhas"], start=1):
+        if k > linha:
+            partes.append(f'<span class="esqueleto" style="width:{larguras[k - 1]}%"></span>')
+            continue
+        cir = f' data-circulo="{ACCENT}" data-pad="26" data-pady="10"' if k == linha else ""
+        partes.append(f'<span class="linha-alvo" id="bl{k}"{cir}>{html.escape(t)}</span>')
+    if linha >= 3:
+        partes.append(f'<span class="link">🔗 {BIO_BARBEARIA["link"]}</span>')
+    else:
+        partes.append('<span class="esqueleto" style="width:44%"></span>')
+    card = ('<div class="ig">'
+            f'<div class="ig-nav"><span class="ic">{IC["voltar"]}</span><b>suabarbearia</b><span class="ic">{IC["mais"]}</span></div>'
+            + cabecalho_perfil()
+            + '<div class="ig-bio bio-passo"><b>Sua Barbearia</b><span class="cat">Barbearia</span>' + "".join(partes) + '</div>'
+            + '<div class="ig-btns"><span class="azul">Seguir</span><span>Mensagem</span></div></div>')
+    direita = s.get("lado", "dir") == "dir"
+    pos = {"texto": s["nota"], "alvo": f"#bl{linha}", "cor": "azul", "left": 72 if direita else 775, "top": 150,
+           "rot": -4, "de": "baixo", "ate": "esq" if direita else "dir"}
+    pos.update(s.get("nota_pos", {}))
+    return (f'<div class="solto" style="left:{336 if direita else 72}px;top:10px">'
+            f'<div class="card" style="width:448px;zoom:1.5">{card}</div></div>{nota(pos)}')
+
+
+def bio_antes_depois(s: dict) -> str:
+    b = BIO_BARBEARIA
+    antes = (perfil_mini() + '<div class="ig-bio pb"><span>✂️ Cortes masculinos</span>'
+             '<span class="linha-alvo" id="ad-cta" data-circulo="#FF4D4F" data-pad="10" data-pady="2">Agende pelo direct</span></div>')
+    depois = (perfil_mini() + '<div class="ig-bio pb"><span class="linha-alvo" id="ad-depois">'
+              + html.escape(b["linhas"][0]) + '</span>'
+              + "".join(f'<span>{html.escape(t)}</span>' for t in b["linhas"][1:])
+              + f'<span class="link">🔗 {b["link"]}</span></div>')
+    return (f'<div class="solto" style="left:72px;top:0px"><span class="pilula vermelha">Antes</span>'
+            f'<div class="card" style="width:470px;zoom:1.3">{antes}</div></div>'
+            f'<div class="solto" style="left:396px;top:300px"><span class="pilula azul">Depois</span>'
+            f'<div class="card" style="width:470px;zoom:1.3">{depois}</div></div>'
+            + nota({"texto": "sem endereço,\nsem link", "alvo": "#ad-cta", "cor": "vermelha", "left": 735, "top": 150,
+                    "de": "esq", "ate": "dir"})
+            + nota({"texto": "o cliente\nentende tudo", "alvo": "#ad-depois", "cor": "azul", "left": 72, "top": 470,
+                    "rot": -4, "de": "dir", "ate": "esq"}))
+
+
+def bio_molde(s: dict) -> str:
+    def ph(t: str) -> str:
+        return f'<em class="ph">{html.escape(t)}</em>'
+
+    linhas = [("1", f'{ph("O que você faz")} para {ph("quem")}'),
+              ("2", f'📍 {ph("Bairro")} · {ph("uma prova")}'),
+              ("3", f'👇 {ph("O que fazer")} pelo WhatsApp')]
+    corpo = "".join(f'<div class="molde-linha"><i>{n}</i><span>{t}</span></div>' for n, t in linhas)
+    card = ('<div class="molde-topo"><b>Bio</b><span>até 150 caracteres</span></div>' + corpo
+            + f'<div class="molde-link">🔗 Links: {ph("wa.me/55 + DDD + número")}</div>')
+    return (f'<div class="solto" style="left:72px;top:10px"><div class="card molde" id="molde" style="width:470px;zoom:1.55">'
+            f'{card}</div></div>'
+            + nota({"texto": "salva e\ncopia depois", "alvo": "#molde", "cor": "azul", "left": 640, "top": 500,
+                    "rot": -5, "de": "cima", "ate": "baixo"}))
+
+
+BIOS_EXEMPLO = [
+    ("oculos", ("#2f5287", "#0B1A2C"), "suaotica", "Sua Ótica · Ótica",
+     ["👓 Óculos de grau e de sol com ajuste na hora", "📍 Águas Claras · 12 anos no bairro",
+      "👇 Peça seu orçamento pelo WhatsApp"]),
+    ("talher", ("#9a4a1c", "#2a1206"), "seurestaurante", "Seu Restaurante · Restaurante",
+     ["🍲 Almoço caseiro e marmita para a semana", "📍 Guará II · 2 mil marmitas por mês",
+      "👇 Faça seu pedido pelo WhatsApp"]),
+    ("tesoura", ("#8a3468", "#2a0b1f"), "seusalao", "Seu Salão · Salão de beleza",
+     ["💇‍♀️ Cabelo, unha e sobrancelha num lugar só", "📍 Sobradinho · ⭐ 4,9 no Google",
+      "👇 Marque seu horário pelo WhatsApp"]),
+]
+
+
+def bios_exemplos(s: dict) -> str:
+    posicoes = [(72, 0), (250, 205), (428, 410)]
+    cartoes = []
+    for k, ((icone, cores, handle, nome, linhas), (x, y)) in enumerate(zip(BIOS_EXEMPLO, posicoes)):
+        bio = "".join(f'<span>{html.escape(t)}</span>' for t in linhas)
+        ida = ' id="ex1"' if k == 0 else ""
+        cartoes.append(f'<div class="solto" style="left:{x}px;top:{y}px"><div class="card"{ida} style="width:470px;zoom:1.2">'
+                       f'{perfil_mini(icone, handle, nome, cores)}<div class="ig-bio pb">{bio}</div></div></div>')
+    return ("".join(cartoes)
+            + nota({"texto": "mesma ordem,\noutro negócio", "alvo": "#ex1", "cor": "azul", "left": 705, "top": -20,
+                    "rot": -5, "de": "baixo", "ate": "dir"}))
+
+
 EXEMPLOS = {
+    "bio_passo": bio_passo,
+    "bio_antes_depois": bio_antes_depois,
+    "bio_molde": bio_molde,
+    "bios_exemplos": bios_exemplos,
     "etiquetas_whatsapp": etiquetas_whatsapp,
     "respostas_rapidas": respostas_rapidas,
     "catalogo_servicos": catalogo_servicos,
@@ -600,11 +732,22 @@ def capa(i: int, total: int, s: dict) -> str:
                          for b in s["baloes"])
         partes.append(f'<div class="baloes" style="top:{s.get("baloes_topo", 860)}px"><div class="baloes-zoom"><div class="wa-fundo transparente">{baloes}</div></div></div>')
     if estilo == "celular":
-        partes.append(f'<div class="celular-capa">{celular(perfil_capa())}</div>'
-                      '<div class="nota vermelha" style="left:668px;top:888px;transform:rotate(-5deg)" '
-                      'data-seta="#bio-capa" data-de="esq" data-ate="dir">sem link,<br>sem endereço</div>'
-                      '<div class="nota vermelha" style="left:730px;top:1060px;transform:rotate(-5deg)" '
-                      'data-seta="#linha1" data-de="esq" data-ate="dir">tudo igual</div>')
+        if s.get("notas"):
+            circulos = tuple(s.get("circulos", ["bio-capa", "linha1"]))
+            notas = "".join(nota(n) for n in s["notas"])
+        else:
+            circulos = ("bio-capa", "linha1")
+            notas = ('<div class="nota vermelha" style="left:668px;top:888px;transform:rotate(-5deg)" '
+                     'data-seta="#bio-capa" data-de="esq" data-ate="dir">sem link,<br>sem endereço</div>'
+                     '<div class="nota vermelha" style="left:730px;top:1060px;transform:rotate(-5deg)" '
+                     'data-seta="#linha1" data-de="esq" data-ate="dir">tudo igual</div>')
+        pos = s.get("celular")  # {left, top, escala}: muda o lugar e o tamanho do celular da capa
+        estilo_cel = ""
+        if pos:
+            estilo_cel = (' style="left:{}px;top:{}px;transform:rotate(6deg) scale({})"'
+                          .format(pos.get("left", 78), pos.get("top", 684), pos.get("escala", 1)))
+        folga = 12 if s.get("notas") else 0
+        partes.append(f'<div class="celular-capa"{estilo_cel}>{celular(perfil_capa(circulos, folga))}</div>{notas}')
     elif estilo == "foto_celular":
         partes.append(f'<div class="celular-capa pequeno">{celular(perfil_capa())}</div>')
     partes.append('<div class="desbota"></div><div class="arrasta">arrasta pro lado →</div></section>')
@@ -627,7 +770,8 @@ def interna(i: int, total: int, s: dict) -> str:
 
 def recurso(i: int, total: int, s: dict) -> str:
     claro = s.get("fundo", "claro") == "claro"
-    tag = f'<span class="tag tag-ok">{IC["check"]}Recurso {s["n"]}</span>'
+    etiqueta = s.get("etiqueta") or "Recurso {}".format(s["n"])
+    tag = f'<span class="tag tag-ok">{IC["check"]}{html.escape(etiqueta)}</span>'
     onde = (f'<p class="onde">{IC["engrenagem"]}<span>Onde fica: {texto(s["onde"])}</span></p>' if s.get("onde") else "")
     return (f'<section class="slide {"claro" if claro else "escuro"}">'
             + ("" if claro else '<div class="brilho b2"></div>')
@@ -941,6 +1085,24 @@ svg.anot { position:absolute; left:0; top:0; z-index:46; pointer-events:none; ov
 .story .barra { height:3px; background:rgba(255,255,255,.45); border-radius:3px; margin-bottom:10px; }
 .story small { font:600 13px/1.25 'Inter'; color:#BFD0EA; }
 .story b { font:900 30px/1.05 'Inter Display'; letter-spacing:-.01em; }
+
+/* bio em 3 linhas (21/12) */
+.bio-passo { gap:5px; padding-bottom:6px; }
+.bio-passo .esqueleto { display:block; height:13px; border-radius:7px; background:#E4E7EC; margin:4px 0 4px; }
+.ig-bio.pb { padding-bottom:18px; }
+.pilula { display:inline-block; margin:0 0 14px 4px; font:800 24px/1 'Inter'; letter-spacing:.1em; text-transform:uppercase;
+  color:#fff; padding:12px 22px; border-radius:999px; }
+.pilula.vermelha { background:#FF4D4F; }
+.pilula.azul { background:#2F6BEA; }
+.molde { padding:0 0 18px; }
+.molde-topo { display:flex; justify-content:space-between; align-items:center; padding:16px 22px 12px; font-size:13.5px;
+  color:#737373; border-bottom:1px solid #EFEFEF; margin-bottom:10px; }
+.molde-topo b { color:#0B0F16; font-size:17px; }
+.molde-linha { display:flex; align-items:center; gap:12px; padding:11px 22px; font-size:18px; line-height:1.5; }
+.molde-linha i { width:28px; height:28px; border-radius:50%; background:#0F1E33; color:#fff; font:800 15px/28px 'Inter';
+  text-align:center; flex:none; font-style:normal; }
+.ph { font-style:normal; font-weight:700; color:#fff; background:#2F6BEA; padding:1px 7px 2px; border-radius:6px; white-space:nowrap; }
+.molde-link { margin:10px 22px 0; padding-top:14px; border-top:1.5px dashed #DBDBDB; font-size:15.5px; color:#00376B; font-weight:600; }
 """
 
 # Desenha círculos "à caneta" e setas depois que a página monta. Também confere se o texto

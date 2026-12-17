@@ -1,0 +1,52 @@
+# Reel de TESTE (Instagram mostra primeiro só para quem não segue). Terça, 15/12.
+# Sem narração: o Jhonny escolhe um áudio em alta no app na hora de publicar.
+# Objetivo: comentário fácil (um número) e salvamento. Tempos em segundos.
+# Gere com: python gerador/reel_texto.py conteudo/2026-12-15-teste-quiz.yml --sem-audio
+
+slug: 2026-12-15-teste-quiz
+formato: reel_texto
+selo: "Teste rápido"
+pasta_fotos: imagens/2026-11-30-apresentacao
+segura_no_fim: 12.8
+capa_em: 1.6
+
+legenda: |-
+  Teste rápido para quem tem negócio em Brasília: responde as 3 perguntas e comenta quantos SIM você fez.
+
+  Se deu menos de 3, tem cliente chegando no seu perfil e indo embora sem te chamar.
+
+  Quer que eu olhe o seu? Comenta DIAGNÓSTICO.
+
+  #negociolocal #brasiliadf #empreendedorismodf #instagramparanegocios
+
+falas:
+  - {id: s1, texto: "fim"}
+
+cenas:
+  - tipo: foto_texto
+    de: 0
+    ate: 2.8
+    foto: gancho
+    posicao: baixo
+    linhas:
+      - {t: 0, texto: "Seu Instagram [vende]"}
+      - {t: 0.9, texto: "ou só enfeita?"}
+
+  - tipo: lista
+    grande: true
+    de: 2.8
+    ate: 9.4
+    titulo: "Responde em [5 segundos]:"
+    titulo_em: 2.8
+    itens:
+      - {letra: "1", texto: "Bio diz o que você faz e onde fica?", t: 3.4}
+      - {letra: "2", texto: "Link do WhatsApp na bio?", t: 5.0}
+      - {letra: "3", texto: "Post nesta semana?", t: 6.6}
+
+  - tipo: cartao
+    de: 9.4
+    titulo: "Comenta quantos [sim] você fez"
+    apoio: "Menos de 3? Tem cliente indo embora."
+    apoio_em: 10.0
+    local: "Brasília-DF"
+    local_em: 10.3
