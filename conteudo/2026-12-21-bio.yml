@@ -3,7 +3,7 @@ data: 2026-12-21
 formato: carrossel
 serie: Modelo Pronto
 nicho: Negócio local (barbearia, ótica, restaurante, salão)
-palavra_chave: DIAGNÓSTICO
+palavra_chave: CHECKLIST
 imagens: 2026-12-02-barbearia
 # Ideia do calendário (21/12): "Bio que vende em 3 linhas: modelo para copiar".
 # Capa sem foto: o perfil fictício no celular, com a bio fraca circulada.
@@ -12,7 +12,7 @@ legenda: |
 
   Salva este post e reescreve a sua bio hoje com o modelo das 3 linhas.
 
-  Comenta DIAGNÓSTICO que eu analiso o perfil do seu negócio e te mando 3 ajustes, sem custo.
+  Bio pronta? Comenta CHECKLIST que eu te mando no Direct as 10 perguntas para conferir o resto do perfil.
 
   #negociolocal #brasiliadf #socialmediadf #bioinstagram #metodomove
 telas:
@@ -73,11 +73,11 @@ telas:
     texto: "Ótica, restaurante, salão: a ordem é a mesma, só mudam as palavras."
     exemplo: bios_exemplos
   - tipo: chamada
-    rotulo: Diagnóstico gratuito
-    titulo: Quer que eu olhe a bio do seu negócio?
-    texto: Comenta a palavra abaixo e eu te mando a análise do perfil no Direct.
-    palavra: DIAGNÓSTICO
+    rotulo: Checklist MOVE
+    titulo: Bio pronta? Confere o resto do perfil.
+    texto: Comenta a palavra abaixo e eu te mando as 10 perguntas no Direct.
+    palavra: CHECKLIST
     ganhos:
-      - 3 ajustes para o seu perfil
-      - em até 24 horas
-      - sem custo
+      - 10 perguntas de sim ou não
+      - leva 5 minutos
+      - mostra onde o perfil perde cliente
