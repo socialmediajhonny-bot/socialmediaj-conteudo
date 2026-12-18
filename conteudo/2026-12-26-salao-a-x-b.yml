@@ -1,0 +1,71 @@
+# Erro da Semana para salão: "Dois salões na mesma quadra" (Reel de placar, sábado 26/12, 12h)
+# Gere com: python gerador/reel_texto.py conteudo/2026-12-26-salao-a-x-b.yml --sem-audio
+# Sem narração: o texto conta a história e o Jhonny põe um áudio em alta no app.
+# Salões FICTÍCIOS (imagens/2026-12-26-salao-a-x-b/salao-a.html e salao-b.html -> PNG, via gerador/mock.py).
+# A tem 6 vezes mais seguidores e posta frase bonita; B mostra preço, agenda aberta e WhatsApp.
+# A pergunta vem antes da resposta, para puxar o "Comenta A ou B" (o plano pede comentários).
+#
+# Tempos: cada fala tem ini/fim (tempo da legenda na tela).
+
+slug: 2026-12-26-salao-a-x-b
+formato: reel_texto
+selo: "Erro da Semana"
+pasta_fotos: imagens/2026-12-26-salao-a-x-b
+segura_no_fim: 1.6
+capa_em: s5+0.5
+
+legenda: |-
+  Dois salões na mesma quadra. O A tem 5.214 seguidores e a agenda de janeiro vazia. O B tem 870 e a agenda cheia.
+
+  A diferença está no que a cliente encontra no perfil: o preço, o jeito de marcar e o aviso de que janeiro abriu.
+
+  Comenta A ou B: qual você chutou antes da resposta?
+
+  Quer saber se o seu perfil é o A ou o B? Comenta CHECKLIST que eu te mando as 10 perguntas no direct.
+
+  Salões fictícios, criados para o exemplo.
+
+  #salaodebeleza #cabeleireirodf #brasiliadf #negociolocal #socialmediadf
+
+falas:
+  - {id: s1, ini: 0.0, fim: 2.4, texto: "Dois salões na mesma quadra.", legenda: ["Dois salões [na mesma quadra]."]}
+  - {id: s2, ini: 2.5, fim: 4.8, texto: "Só um tem a agenda de janeiro cheia.", legenda: ["Só um tem a agenda de [janeiro cheia]."]}
+  - {id: s3, ini: 4.9, fim: 6.6, texto: "O A tem 5.214 seguidores.", legenda: ["O A tem [5.214] seguidores."]}
+  - {id: s4, ini: 6.7, fim: 8.1, texto: "O B tem 870.", legenda: ["O B tem [870]."]}
+  - {id: s5, ini: 8.2, fim: 9.7, texto: "Qual enche janeiro?", legenda: ["Qual enche [janeiro]?"]}
+  - {id: s6, ini: 9.8, fim: 12.0, texto: "Comenta A ou B antes da resposta.", legenda: ["Comenta [A ou B] antes da resposta."]}
+  - {id: s7, ini: 12.1, fim: 13.6, texto: "Resposta em 3, 2, 1.", legenda: ["Resposta em [3]", "Resposta em [2]", "Resposta em [1]"]}
+  - {id: s8, ini: 13.7, fim: 16.0, texto: "Deu B, com 6 vezes menos seguidores.", legenda: ["Deu [B], com 6 vezes menos seguidores."]}
+  - {id: s9, ini: 16.1, fim: 18.0, texto: "O B mostra o preço.", legenda: ["O B mostra [o preço]."]}
+  - {id: s10, ini: 18.1, fim: 20.0, texto: "E marca pelo WhatsApp.", legenda: ["E marca [pelo WhatsApp]."]}
+  - {id: s11, ini: 20.1, fim: 22.4, texto: "Quem vai marcar procura preço e horário.", legenda: ["Quem vai marcar procura [preço e horário]."]}
+  - {id: s12, ini: 22.6, fim: 23.9, texto: "Seu perfil é o A ou o B?", legenda: []}
+  - {id: s13, ini: 24.0, fim: 25.4, texto: "Comenta checklist e confere em 5 minutos.", legenda: []}
+
+cenas:
+  - tipo: placar
+    de: 0
+    ate: s12
+    aviso: "salões fictícios"
+    titulos:
+      - {t: 0, ate: s5, texto: "Salão A [x] B"}
+      - {t: s5, ate: s8, texto: "Qual enche [janeiro]?"}
+      - {t: s8, texto: "Por que [o B]?"}
+    lados:
+      - {nome: "Salão A", foto: salao-a, t: 0.1, posicao: "50% 0%"}
+      - {nome: "Salão B", foto: salao-b, t: 0.35, posicao: "50% 0%"}
+    linhas:
+      - {rotulo: "Seguidores", a: "5.214", b: "870", t_a: s3+0.25, t_b: s4+0.2}
+      - {rotulo: "Agenda de janeiro", a: "vazia", b: "cheia", oculto_em: s5, t_a: s8+0.2, t_b: s8+0.45, destaque: b, circulo_em: s8+0.8}
+      - {rotulo: "Preço no perfil", a: "não", b: "sim", t_a: s9+0.2, t_b: s9+0.45, destaque: b}
+      - {rotulo: "Para marcar", a: "direct", b: "WhatsApp", t_a: s10+0.2, t_b: s10+0.45, destaque: b}
+
+  - tipo: chamada
+    de: s12
+    titulo: "Seu perfil é [o A ou o B]?"
+    palavra: CHECKLIST
+    palavra_em: s13
+    ganhos:
+      - {texto: "10 perguntas de sim ou não", t: s13+0.4}
+      - {texto: "Leva 5 minutos", t: s13+0.8}
+      - {texto: "Chega no seu direct", t: s13+1.2}

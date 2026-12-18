@@ -11,7 +11,15 @@ Chrome headless: render(t) posiciona a câmera sobre a captura do perfil, o foco
 escurece o resto, os círculos à caneta, as notas à mão e as legendas.
 
 Os tempos saem da própria narração: o script acha as pausas do áudio e encaixa cada fala
-nelas. Sem o áudio (--sem-audio), estima os tempos pelo tamanho de cada fala.
+nelas. Sem o áudio (--sem-audio), estima os tempos pelo tamanho de cada fala; num Reel sem
+narração (o áudio em alta entra no app), "ini" e "fim" em cada fala marcam o tempo de cada legenda.
+
+Opcionais no YAML:
+  - imagem_depois + troca: a mesma tela já consertada (mesmo tamanho da imagem); em "troca.t" ela
+    entra por uma cortina da esquerda para a direita, com a etiqueta Antes / Depois no cartão;
+  - chamada.botao: no fim, um cartão com um botão no lugar do comentário com a palavra-chave.
+    "seguir" mostra o @ do perfil e o botão Seguir, que vira "Seguindo" em chamada.seguindo_em.
+    Também aceita {texto, feito, nome, descricao, emoji} para outro botão (ex.: Enviar -> Enviado).
 
 Uso:
     python gerador/reel.py conteudo/2026-12-04-perfil-na-mesa-0.yml
@@ -134,6 +142,9 @@ def encaixar(falas: list[dict], audio: pathlib.Path | None) -> tuple[dict, float
     for f in falas:                       # correções manuais
         a, b = tempos[f["id"]]
         tempos[f["id"]] = (float(f.get("ini", a)), float(f.get("fim", b)))
+    if audio is None:                     # sem áudio, a "voz" segue os tempos finais, já corrigidos
+        voz = sorted(tempos[f["id"]] for f in falas)
+        duracao = max(b for _, b in voz)
     return tempos, duracao, voz
 
 
@@ -239,6 +250,14 @@ mark { background:%%ACCENT%%; color:#fff; padding:0 .14em; border-radius:.14em; 
 #aviso { position:absolute; right:24px; top:24px; z-index:6; font:800 22px/1 'Inter'; letter-spacing:.09em;
   text-transform:uppercase; color:#0B1A2C; background:#FFD84D; padding:11px 15px 10px; border-radius:999px;
   box-shadow:0 6px 18px rgba(0,0,0,.35); }
+#rotulo { position:absolute; left:24px; top:24px; z-index:6; font:800 22px/1 'Inter'; letter-spacing:.09em;
+  text-transform:uppercase; color:#fff; padding:11px 15px 10px; border-radius:999px; opacity:0;
+  box-shadow:0 6px 18px rgba(0,0,0,.35); }
+#rotulo.antes { background:%%RED%%; }
+#rotulo.depois { background:%%ACCENT%%; }
+#img-depois { position:absolute; left:0; top:0; }
+#cortina { position:absolute; top:0; width:10px; margin-left:-5px; background:#fff; opacity:0;
+  box-shadow:0 0 0 2px rgba(15,30,51,.25), 0 0 26px rgba(0,0,0,.35); }
 .nota { position:absolute; white-space:nowrap; font:700 58px/1 'Caveat'; color:#fff; opacity:0;
   background:rgba(8,14,24,.86); padding:8px 20px 12px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.45); }
 .nota.vermelho { color:#FFB3B4; }
@@ -267,6 +286,15 @@ mark { background:%%ACCENT%%; color:#fff; padding:0 .14em; border-radius:.14em; 
 .comentario .kw { font:800 46px/1 'Inter'; color:%%ACCENT%%; letter-spacing:.02em; }
 .comentario .pub { font:700 32px/1 'Inter'; color:#0095F6; }
 #chamada svg { position:absolute; left:0; top:0; overflow:visible; pointer-events:none; }
+.comentario.seguir { gap:24px; padding:24px 26px; }
+.comentario.seguir .av { width:96px; height:96px; background-size:cover; background-position:center; }
+.comentario.seguir .campo { padding-left:0; display:flex; flex-direction:column; gap:10px; }
+.comentario.seguir .campo b { font:800 38px/1 'Inter'; color:#0B0F16; }
+.comentario.seguir .campo small { font:500 29px/1.15 'Inter'; color:#737B86; }
+.btn-seguir { flex:none; width:236px; text-align:center; font:700 34px/1 'Inter'; color:#fff; background:#0095F6;
+  padding:24px 0; border-radius:18px; }
+.btn-seguir.on { background:#EFEFEF; color:#0B0F16; }
+#chamada .comentario.seguir ~ .apoio { font:700 56px/1.2 'Inter'; color:#fff; }
 #chamada .apoio { margin-top:48px; font:500 44px/1.3 'Inter'; color:%%SILVER%%; opacity:0; max-width:900px; }
 
 /* capa */
@@ -301,6 +329,7 @@ function chave(lista, t) {
 let camAtual = null, legAtual = -1;
 const $ = (s) => document.querySelector(s);
 const cam = $('#cam'), furo = $('#furo'), veu = $('#veu');
+const imgD = $('#img-depois'), cortina = $('#cortina'), rotulo = $('#rotulo');
 const tracos = [...document.querySelectorAll('#tinta path')];
 tracos.forEach((p) => { p._L = p.getTotalLength(); p.style.strokeDasharray = p._L; });
 const notas = [...document.querySelectorAll('.nota')];
@@ -318,6 +347,22 @@ window.render = (t) => {
   const m = D.muda;
   const bl = m ? clamp((t - m.de + 0.25) / 0.5) * (1 - clamp((t - m.ate) / 0.3)) : 0;
   cam.style.filter = bl > 0.001 ? `blur(${(7 * bl).toFixed(2)}px) brightness(${(1 - 0.55 * bl).toFixed(3)})` : 'none';
+  // antes e depois: a tela consertada entra por uma cortina
+  const tr = D.troca;
+  if (tr) {
+    const p = clamp((t - tr.t) / tr.dur), e = ease(p);
+    imgD.style.clipPath = `inset(0 ${((1 - e) * 100).toFixed(3)}% 0 0)`;
+    cortina.style.left = (e * D.iw).toFixed(1) + 'px';
+    cortina.style.width = (10 / s).toFixed(2) + 'px';
+    cortina.style.marginLeft = (-5 / s).toFixed(2) + 'px';
+    cortina.style.opacity = (p > 0 && p < 1) ? 1 : 0;
+    if (tr.rotulo_de !== null) {
+      const vis = clamp((t - tr.rotulo_de) / 0.2) * (1 - clamp((t - tr.rotulo_ate) / 0.2));
+      const dep = t >= tr.t + tr.dur * 0.5;
+      rotulo.style.opacity = vis.toFixed(3);
+      if (rotulo._dep !== dep) { rotulo._dep = dep; rotulo.textContent = dep ? tr.depois : tr.antes; rotulo.className = dep ? 'depois' : 'antes'; }
+    }
+  }
   // foco
   const f = chave(D.foco, t), [x0, y0, x1, y1] = f.caixa, r = 22 / s;
   furo.setAttribute('x', x0); furo.setAttribute('y', y0);
@@ -377,12 +422,18 @@ window.render = (t) => {
     $('.comentario').style.opacity = sai(kw).toFixed(3);
     $('.comentario').style.transform = `scale(${(0.86 + 0.14 * sai(kw)).toFixed(3)})`;
     $('#chamada .apoio').style.opacity = sai(ap).toFixed(3);
+    const bs = $('.btn-seguir');
+    if (bs && ch.seguindo_em !== null) {
+      const on = t >= ch.seguindo_em;
+      if (bs._txt === undefined) bs._txt = bs.textContent;
+      if (bs._on !== on) { bs._on = on; bs.textContent = on ? bs.dataset.feito : bs._txt; bs.classList.toggle('on', on); }
+    }
   }
 };
 
 // círculo à caneta na palavra-chave da chamada (mesma elipse dos carrosséis)
 (() => {
-  const kw = document.querySelector('.comentario .kw'), ch = document.querySelector('#chamada');
+  const kw = document.querySelector('.comentario .kw, .comentario .btn-seguir'), ch = document.querySelector('#chamada');
   if (!kw || !ch) return;
   const rng = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s);
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -465,9 +516,21 @@ def montar(dados: dict, tempos: dict, total: float, imagem: pathlib.Path, voz: l
     chamada = None
     if dados.get("chamada"):
         c = dados["chamada"]
-        chamada = {"de": T(c["de"]), "palavra_em": T(c["palavra_em"]), "apoio_em": T(c["apoio_em"])}
-    js_dados = {"cartao": CARTAO, "base": base, "camera": camera, "foco": foco, "tracos": tracos, "notas": notas,
-                "legendas": legendas, "titulos": titulos, "muda": muda, "chamada": chamada}
+        chamada = {"de": T(c["de"]), "palavra_em": T(c["palavra_em"]), "apoio_em": T(c["apoio_em"]),
+                   "seguindo_em": T(c["seguindo_em"]) if c.get("seguindo_em") is not None else None}
+    depois, troca = None, None
+    if dados.get("imagem_depois"):
+        depois = RAIZ / dados["imagem_depois"]
+        if Image.open(depois).size != (iw, ih):
+            raise ValueError("imagem_depois precisa ter o mesmo tamanho da imagem")
+        tr = dados["troca"]
+        troca = {"t": T(tr["t"]), "dur": float(tr.get("dur", 0.9)),
+                 "rotulo_de": T(tr["rotulo_de"]) if tr.get("rotulo_de") is not None else None,
+                 "rotulo_ate": T(tr["rotulo_ate"]) if tr.get("rotulo_ate") is not None else None,
+                 "antes": tr.get("antes", "Antes"), "depois": tr.get("depois", "Depois")}
+    js_dados = {"cartao": CARTAO, "base": base, "iw": iw, "camera": camera, "foco": foco, "tracos": tracos,
+                "notas": notas, "legendas": legendas, "titulos": titulos, "muda": muda, "chamada": chamada,
+                "troca": troca}
 
     uri_img = "data:image/png;base64," + base64.b64encode(imagem.read_bytes()).decode()
     caveat = "data:font/ttf;base64," + base64.b64encode(FONTE_MAO.read_bytes()).decode()
@@ -490,13 +553,37 @@ def montar(dados: dict, tempos: dict, total: float, imagem: pathlib.Path, voz: l
     chamada_html = ""
     if dados.get("chamada"):
         c = dados["chamada"]
+        if c.get("botao"):
+            bt = c["botao"]
+            if bt == "seguir":
+                bt = {"texto": "Seguir", "feito": "Seguindo", "nome": dados["arroba"].lstrip("@"),
+                      "descricao": c.get("descricao", "")}
+            av, emoji = "", ""
+            if c.get("avatar"):
+                uri_av = "data:image/png;base64," + base64.b64encode((RAIZ / c["avatar"]).read_bytes()).decode()
+                av = f' style="background-image:url({uri_av})"'
+            elif bt.get("emoji"):
+                av = ' style="background:#F3EAD7;display:grid;place-items:center;font-size:50px"'
+                emoji = html.escape(bt["emoji"])
+            caixa = ('<div class="comentario seguir">'
+                     f'<span class="av"{av}>{emoji}</span><span class="campo">'
+                     f'<b>{html.escape(bt["nome"])}</b><small>{html.escape(bt.get("descricao", ""))}</small>'
+                     f'</span><span class="btn-seguir" data-feito="{html.escape(bt.get("feito", bt["texto"]))}">'
+                     f'{html.escape(bt["texto"])}</span></div>')
+        else:
+            caixa = ('<div class="comentario"><span class="av"></span><span class="campo">'
+                     f'<span class="kw">{html.escape(c["palavra"])}</span></span><span class="pub">Publicar</span></div>')
         chamada_html = (
             '<div id="chamada"><div class="selo-linha">'
             f'<span class="selo">{html.escape(dados["selo"])}</span><span class="arroba">{html.escape(dados["arroba"])}</span></div>'
-            f'<h2>{marcar(c["titulo"])}</h2>'
-            '<div class="comentario"><span class="av"></span><span class="campo">'
-            f'<span class="kw">{html.escape(c["palavra"])}</span></span><span class="pub">Publicar</span></div>'
+            f'<h2>{marcar(c["titulo"])}</h2>' + caixa +
             f'<div class="apoio">{html.escape(c["apoio"])}</div></div>')
+    depois_html, rotulo_html = "", ""
+    if depois:
+        uri_dep = "data:image/png;base64," + base64.b64encode(depois.read_bytes()).decode()
+        depois_html = (f'<img id="img-depois" src="{uri_dep}" width="{iw}" height="{ih}" style="clip-path:inset(0 100% 0 0)">'
+                       f'<div id="cortina" style="height:{ih}px"></div>')
+        rotulo_html = '<div id="rotulo" class="antes"></div>' if troca["rotulo_de"] is not None else ""
     corpo = f"""
 <div id="palco">
   <div id="topo">
@@ -508,6 +595,7 @@ def montar(dados: dict, tempos: dict, total: float, imagem: pathlib.Path, voz: l
   <div id="cartao">
     <div id="cam" style="width:{iw}px;height:{ih}px">
       <img src="{uri_img}" width="{iw}" height="{ih}">
+      {depois_html}
       <svg width="{iw}" height="{ih}" viewBox="0 0 {iw} {ih}">
         <defs><mask id="mascara" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="{iw + 6000}" height="{ih + 6000}">
           <rect x="-3000" y="-3000" width="{iw + 6000}" height="{ih + 6000}" fill="white"/>
@@ -518,6 +606,7 @@ def montar(dados: dict, tempos: dict, total: float, imagem: pathlib.Path, voz: l
     </div>
     <div id="notas">{notas_html}</div>
     {aviso_html}
+    {rotulo_html}
     {muda_html}
   </div>
   <div id="legenda"></div>

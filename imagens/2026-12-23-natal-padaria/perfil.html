@@ -1,0 +1,164 @@
+<!doctype html>
+<!-- Perfil FICTÍCIO de padaria para o Reel de Natal (23/12, Comércio do DF).
+     Antes: Black Friday vencida no fixado e só o horário de sempre na bio.
+     Com a classe "depois" no body: post fixado com os horários de fim de ano, linha nova na bio e destaque "Fim de ano".
+     Gere os PNGs com:
+       python gerador/mock.py imagens/2026-12-23-natal-padaria/perfil.html
+       python gerador/mock.py imagens/2026-12-23-natal-padaria/perfil.html depois -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:2679px;background:#fff;overflow:hidden}
+body{font-family:'Inter','Noto Color Emoji',sans-serif;color:#000;-webkit-font-smoothing:antialiased;position:relative}
+.abs{position:absolute}
+body:not(.depois) .so-depois{display:none !important}
+body.depois .so-antes{display:none !important}
+#status{left:0;top:0;width:1080px;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 50px;font:600 32px/1 'Inter'}
+#status .ic{display:flex;gap:14px;align-items:center;font:700 26px/1 'Inter'}
+#nav{left:0;top:72px;width:1080px;height:108px;display:flex;align-items:center;padding:0 34px}
+#handle{font:700 44px/1 'Inter';margin-left:26px;letter-spacing:-.02em}
+#nav .dir{margin-left:auto;display:flex;gap:46px;align-items:center}
+
+#foto{left:44px;top:204px;width:236px;height:236px;border-radius:50%;background:#F3EAD7;border:1px solid #DBDBDB;overflow:hidden}
+#foto .anel{position:absolute;inset:10px;border-radius:50%;border:9px solid #A8262B}
+#foto .anel2{position:absolute;inset:24px;border-radius:50%;border:2px solid #1B2A41}
+#foto .b1{position:absolute;left:0;right:0;top:66px;text-align:center;font:800 15px/1 'Inter';letter-spacing:.32em;color:#A8262B;padding-left:.32em}
+#foto .t{position:absolute;left:0;right:0;top:91px;text-align:center;font:italic 700 53px/1 'Lora',serif;color:#1B2A41;letter-spacing:-.02em}
+#foto .b2{position:absolute;left:0;right:0;top:160px;text-align:center;font:700 13px/1 'Inter';letter-spacing:.28em;color:#1B2A41;padding-left:.28em}
+
+#nome{left:316px;top:222px;font:700 42px/1.1 'Inter';letter-spacing:-.01em}
+#stats{left:316px;top:288px;display:flex;gap:50px}
+.stat b{display:block;font:700 40px/1.2 'Inter'}
+.stat span{font:400 32px/1.2 'Inter'}
+#categoria{left:44px;top:474px;font:400 34px/1.3 'Inter';color:#737373}
+#bio{left:44px;top:522px;width:990px;font:400 36px/1.38 'Inter','Noto Color Emoji'}
+#bio .l{display:block;white-space:nowrap;height:49.68px}
+#bio .l span{display:inline-block}
+#bio .link{font-weight:600;color:#00376B;display:flex;align-items:center;gap:10px}
+
+#botoes{left:40px;top:756px;display:flex;gap:14px}
+.bt{height:84px;border-radius:18px;display:grid;place-items:center;font:600 34px/1 'Inter'}
+.seguir{width:430px;background:#0095F6;color:#fff}
+.msg{width:430px;background:#EFEFEF}
+.add{width:112px;background:#EFEFEF}
+
+#destaques{left:40px;top:890px;display:flex;gap:46px}
+.dq{width:166px;text-align:center}
+.dq .c{width:166px;height:166px;border-radius:50%;border:3px solid #DBDBDB;padding:7px}
+.dq .c > div{width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center}
+.dq .c .ico{background:#F3EAD7;display:grid;place-items:center}
+.dq span{display:block;margin-top:14px;font:400 30px/1 'Inter';white-space:nowrap}
+
+#abas{left:0;top:1146px;width:1080px;height:96px;border-top:1px solid #DBDBDB;display:flex}
+#abas div{flex:1;display:grid;place-items:center;position:relative}
+#abas .on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:#000}
+#grade{left:0;top:1242px;width:1080px;display:grid;grid-template-columns:repeat(3,358px);gap:3px}
+.cel{width:358px;height:477px;position:relative;overflow:hidden;background:#ddd}
+.cel img{width:100%;height:100%;object-fit:cover;display:block}
+.pin{position:absolute;top:16px;right:16px;transform:rotate(40deg);filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.arte{background:#1B2A41;color:#F3EAD7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.arte .k{font:800 19px/1 'Inter';letter-spacing:.2em;color:#E8B04B;padding-left:.2em;white-space:nowrap}
+.arte .g{margin-top:18px;font:900 64px/.92 'Inter Display';letter-spacing:-.03em}
+.arte .m{margin-top:12px;font:italic 700 40px/1 'Lora',serif;color:#F3EAD7}
+.arte .d{margin-top:28px;font:700 26px/1.2 'Inter','Noto Color Emoji';color:#1B2A41;background:#F3EAD7;padding:12px 18px;border-radius:12px}
+
+#foto{background:#E07A2E}
+#foto .anel{border:7px solid #FFF4E4;inset:12px}
+#foto .anel2{display:none}
+#foto .trigo{position:absolute;left:0;right:0;top:32px;display:flex;justify-content:center}
+#foto .t2{position:absolute;left:0;right:0;top:92px;text-align:center;font:italic 700 40px/.98 'Lora',serif;color:#FFF4E4;letter-spacing:-.01em}
+#foto .t3{position:absolute;left:0;right:0;top:183px;text-align:center;font:800 15px/1 'Inter';letter-spacing:.3em;color:#FFF4E4;padding-left:.3em}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px}
+.tile .em{font:96px/1 'Noto Color Emoji'}
+.tile .tx{margin-top:22px;font:900 40px/1.02 'Inter Display';letter-spacing:-.02em}
+.tile .sub{margin-top:12px;font:700 26px/1.15 'Inter'}
+.bf{background:#0B0B0B;color:#fff}
+.bf .k{font:900 76px/.9 'Inter Display';color:#FFD400;letter-spacing:-.03em}
+.bf .of{margin-top:22px;font:800 34px/1.1 'Inter'}
+.bf .ate{margin-top:26px;font:800 28px/1 'Inter';background:#E11D2E;color:#fff;padding:12px 18px;border-radius:10px}
+.fim{background:#8E1520;color:#FFF4E4;justify-content:flex-start;padding:30px 26px}
+.fim .k{font:800 19px/1 'Inter';letter-spacing:.24em;color:#F6C445;padding-left:.24em}
+.fim .g{margin-top:10px;font:900 50px/.95 'Inter Display';letter-spacing:-.03em}
+.fim ul{list-style:none;margin-top:18px;width:100%}
+.fim li{display:flex;justify-content:space-between;font:700 25px/1 'Inter';padding:9px 4px;border-top:1px solid rgba(255,244,228,.25)}
+.fim li b{font-weight:900}
+.fim .enc{margin-top:14px;font:800 22px/1.15 'Inter';background:#F6C445;color:#3B0A0E;padding:10px 12px;border-radius:10px}
+.dq .c .fe{background:#8E1520;display:grid;place-items:center}
+</style></head><body>
+
+<div id="status" class="abs"><span>12:00</span>
+  <span class="ic">5G
+    <svg width="58" height="28" viewBox="0 0 58 28"><rect x="1" y="2" width="50" height="24" rx="6" fill="none" stroke="#000" stroke-width="2.4"/><rect x="5" y="6" width="30" height="16" rx="3"/><rect x="53" y="9" width="4" height="10" rx="2"/></svg></span></div>
+
+<div id="nav" class="abs">
+  <svg width="46" height="46" viewBox="0 0 24 24"><path d="M15.5 4 7.5 12l8 8" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span id="handle">padariafornoamigo</span>
+  <span class="dir">
+    <svg width="50" height="50" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z M10 21h4" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <svg width="50" height="50" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+  </span>
+</div>
+
+<div id="foto" class="abs"><div class="anel"></div>
+  <div class="trigo"><svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#FFF4E4" stroke-width="1.6" stroke-linecap="round"><path d="M12 22V8"/><path d="M12 8c-2-1-3-3-3-5 2 .5 3 2 3 5zM12 8c2-1 3-3 3-5-2 .5-3 2-3 5z"/><path d="M12 13c-2-1-3.5-2.6-3.5-4.6 2 .4 3.5 2 3.5 4.6zM12 13c2-1 3.5-2.6 3.5-4.6-2 .4-3.5 2-3.5 4.6z"/><path d="M12 18c-2-1-3.5-2.6-3.5-4.6 2 .4 3.5 2 3.5 4.6zM12 18c2-1 3.5-2.6 3.5-4.6-2 .4-3.5 2-3.5 4.6z"/></svg></div>
+  <div class="t2">Forno<br>Amigo</div><div class="t3">PADARIA</div></div>
+<div id="nome" class="abs">Padaria Forno Amigo</div>
+<div id="stats" class="abs">
+  <div class="stat"><b>612</b><span>publicações</span></div>
+  <div class="stat" id="seg"><b>3.871</b><span>seguidores</span></div>
+  <div class="stat"><b>402</b><span>seguindo</span></div>
+</div>
+<div id="categoria" class="abs">Padaria</div>
+
+<div id="bio" class="abs">
+  <span class="l"><span id="b1">Pão quentinho toda hora 🥖</span></span>
+  <span class="l so-antes"><span id="a2">Bolos, salgados e café da manhã ☕</span></span>
+  <span class="l so-depois"><span id="d2">🎄 Fim de ano: horários no post fixado 👇</span></span>
+  <span class="l"><span id="b3">Seg a sáb 6h às 21h · Dom 6h às 13h</span></span>
+  <span class="l"><span id="b4">📍 Ceilândia Norte</span></span>
+</div>
+
+<div id="botoes" class="abs">
+  <div class="bt seguir">Seguir</div><div class="bt msg" id="msg">Mensagem</div>
+  <div class="bt add"><svg width="42" height="42" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" fill="none" stroke="#000" stroke-width="1.8"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+</div>
+
+<div id="destaques" class="abs">
+  <div class="dq so-depois" id="hf"><div class="c"><div class="fe"><span style="font:76px/1 'Noto Color Emoji'">🎄</span></div></div><span>Fim de ano</span></div>
+  <div class="dq" id="h1"><div class="c"><div style="background:#F3D9A4;display:grid;place-items:center"><span style="font:76px/1 'Noto Color Emoji'">🥖</span></div></div><span>Pães</span></div>
+  <div class="dq" id="h2"><div class="c"><div style="background:#F7C6CF;display:grid;place-items:center"><span style="font:76px/1 'Noto Color Emoji'">🎂</span></div></div><span>Bolos</span></div>
+  <div class="dq" id="h3"><div class="c"><div style="background:#FBD38D;display:grid;place-items:center"><span style="font:76px/1 'Noto Color Emoji'">🥟</span></div></div><span>Salgados</span></div>
+  <div class="dq so-antes" id="h4"><div class="c"><div style="background:#D6B48A;display:grid;place-items:center"><span style="font:76px/1 'Noto Color Emoji'">☕</span></div></div><span>Café</span></div>
+</div>
+
+<div id="abas" class="abs">
+  <div class="on"><svg width="46" height="46" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="#000" stroke-width="1.8"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke="#000" stroke-width="1.8"/></svg></div>
+  <div><svg width="46" height="46" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="#737373" stroke-width="1.8"/><path d="M3 8h18M8.5 3l3 5M14.5 3l3 5" stroke="#737373" stroke-width="1.8"/><path d="M10 11.5v5.2l4.6-2.6z" fill="#737373"/></svg></div>
+  <div><svg width="46" height="46" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="#737373" stroke-width="1.8"/><circle cx="12" cy="10" r="3" fill="none" stroke="#737373" stroke-width="1.8"/><path d="M6.5 20c1-3 3-4.5 5.5-4.5s4.5 1.5 5.5 4.5" fill="none" stroke="#737373" stroke-width="1.8"/></svg></div>
+</div>
+
+<div id="grade" class="abs">
+  <div class="cel tile bf so-antes" id="fix1">
+    <div class="k" id="bfk">BLACK<br>FRIDAY</div>
+    <div class="of">até 30% OFF<br>em bolos e salgados</div>
+    <div class="ate" id="ate">só até 29/11</div>
+    <svg class="pin" width="40" height="40" viewBox="0 0 24 24"><path d="M9 2.5h6l-1 6.5 3.2 3V14h-4.2v6.5L12 21.8l-1-1.3V14H6.8v-2L10 9z" fill="#fff"/></svg>
+  </div>
+  <div class="cel tile fim so-depois" id="fix1d">
+    <div class="k">FORNO AMIGO</div>
+    <div class="g" id="fimg">Horários de<br>fim de ano</div>
+    <ul id="lista"><li>24/12 <b>6h às 15h</b></li><li>25/12 <b>fechado</b></li><li>31/12 <b>6h às 15h</b></li><li>01/01 <b>fechado</b></li></ul>
+    <div class="enc">Ceia: encomendas até 23/12</div>
+    <svg class="pin" width="40" height="40" viewBox="0 0 24 24"><path d="M9 2.5h6l-1 6.5 3.2 3V14h-4.2v6.5L12 21.8l-1-1.3V14H6.8v-2L10 9z" fill="#fff"/></svg>
+  </div>
+  <div class="cel tile" style="background:#F1E3C8;color:#4A2C12"><div class="em">☕</div><div class="tx">Café + pão<br>na chapa</div><div class="sub">R$ 9,90 até 10h</div>
+    <svg class="pin" width="40" height="40" viewBox="0 0 24 24"><path d="M9 2.5h6l-1 6.5 3.2 3V14h-4.2v6.5L12 21.8l-1-1.3V14H6.8v-2L10 9z" fill="#fff"/></svg></div>
+  <div class="cel tile" style="background:#F7C6CF;color:#5A1830"><div class="em">🎂</div><div class="tx">Bolos de<br>festa</div><div class="sub">encomende</div>
+    <svg class="pin" width="40" height="40" viewBox="0 0 24 24"><path d="M9 2.5h6l-1 6.5 3.2 3V14h-4.2v6.5L12 21.8l-1-1.3V14H6.8v-2L10 9z" fill="#fff"/></svg></div>
+  <div class="cel tile" style="background:#FFE27A;color:#3B2A00"><div class="em">🌞</div><div class="tx">Bom dia!</div></div>
+  <div class="cel tile" style="background:#F6A04D;color:#3A1A00"><div class="em">🧀</div><div class="tx">Pão de queijo<br>saindo agora</div></div>
+  <div class="cel tile" style="background:#C9E4C5;color:#173B14"><div class="em">🥟</div><div class="tx">Salgados<br>para festa</div></div>
+  <div class="cel tile" style="background:#E8D5B5;color:#3D2A12"><div class="em">🥖</div><div class="tx">Pão francês<br>quentinho</div></div>
+  <div class="cel tile" style="background:#F9D3E0;color:#5A1830"><div class="em">💐</div><div class="tx">Feliz Dia<br>das Mães</div></div>
+</div>
+</body></html>

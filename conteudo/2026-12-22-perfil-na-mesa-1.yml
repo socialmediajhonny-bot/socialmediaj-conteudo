@@ -1,0 +1,115 @@
+# Perfil na Mesa #1: barbearia em Taguatinga (Reel de tela, terça 22/12, 12h)
+# Gere com: python gerador/reel.py conteudo/2026-12-22-perfil-na-mesa-1.yml --sem-audio
+# Sem narração: o texto conta a história do começo ao fim e o Jhonny põe um áudio em alta no app.
+# Perfil FICTÍCIO (imagens/2026-12-22-perfil-na-mesa-1/perfil.html -> perfil.png e perfil-depois.png,
+# via gerador/mock.py). Os 3 pontos são as 3 perguntas de quem chega: onde fica, quanto custa, como marca.
+#
+# Tempos: "s4" = início da fala s4; "s4.fim" = fim dela; "s4+0.3" = 0,3 s depois do início.
+# Aqui cada fala tem ini/fim: é o tempo da legenda na tela.
+# Coordenadas: pixels da imagem do perfil (1080 x 2679).
+
+slug: 2026-12-22-perfil-na-mesa-1
+formato: reel
+serie: Perfil na Mesa
+selo: "Perfil na Mesa #1"
+arroba: "@socialmediaj"
+aviso: "Perfil fictício"
+imagem: imagens/2026-12-22-perfil-na-mesa-1/perfil.png
+imagem_depois: imagens/2026-12-22-perfil-na-mesa-1/perfil-depois.png
+segura_no_fim: 1.4
+capa: "2.300 seguidores e a [agenda vazia]"
+capa_em: 1.3
+
+legenda: |-
+  Toda terça eu coloco um perfil de Brasília na mesa. Hoje é uma barbearia de Taguatinga com 2.300 seguidores e a agenda vazia.
+
+  O cliente chega com 3 perguntas: onde fica, quanto custa e como marca. Esse perfil não respondia nenhuma. O conserto foram 3 linhas na bio, o link do WhatsApp e um destaque de preços.
+
+  Quer o seu perfil na mesa? Comenta PERFIL.
+
+  Perfil fictício, criado para o exemplo.
+
+  #perfilnamesa #barbeariadf #taguatinga #negociolocal #brasiliadf
+
+falas:
+  - {id: s1, ini: 0.0, fim: 2.45, texto: "2.300 seguidores e a agenda vazia.", legenda: ["2.300 seguidores e a [agenda vazia]."]}
+  - {id: s2, ini: 2.6, fim: 4.75, texto: "Achei o motivo em 10 segundos.", legenda: ["Achei o motivo em [10 segundos]."]}
+  - {id: s3, ini: 4.95, fim: 7.35, texto: "O cliente quer saber onde fica.", legenda: ["O cliente quer saber [onde fica]."]}
+  - {id: s4, ini: 7.45, fim: 9.85, texto: "A bio não diz nem a cidade.", legenda: ["A bio não diz [nem a cidade]."]}
+  - {id: s5, ini: 10.05, fim: 12.25, texto: "Depois, quanto custa.", legenda: ["Depois, [quanto custa]."]}
+  - {id: s6, ini: 12.35, fim: 14.85, texto: "Nenhum destaque mostra o preço.", legenda: ["Nenhum destaque mostra [o preço]."]}
+  - {id: s7, ini: 15.05, fim: 17.05, texto: "E pra marcar, só pelo direct.", legenda: ["E pra marcar, [só pelo direct]."]}
+  - {id: s8, ini: 17.15, fim: 18.6, texto: "Resposta no outro dia.", legenda: ["Resposta no [outro dia]."]}
+  - {id: s9, ini: 18.7, fim: 20.3, texto: "Ele já marcou em outro lugar.", legenda: ["Ele já marcou [em outro lugar]."]}
+  - {id: s10, ini: 20.45, fim: 22.85, texto: "O conserto: 3 linhas e 1 link.", legenda: ["O conserto: [3 linhas] e [1 link]."]}
+  - {id: s11, ini: 22.95, fim: 26.05, texto: "Agora o perfil responde as 3 perguntas.", legenda: ["Agora o perfil responde [as 3 perguntas]."]}
+  - {id: s12, ini: 26.3, fim: 27.6, texto: "Toda terça, um perfil de Brasília na mesa.", legenda: []}
+  - {id: s13, ini: 27.7, fim: 28.6, texto: "Segue pra ver o próximo.", legenda: []}
+
+titulos:
+  - {de: 0, ate: s3, texto: "Barbearia em [Taguatinga]"}
+  - {de: s3, ate: s5, texto: "{1} Onde fica?"}
+  - {de: s5, ate: s7, texto: "{2} Quanto custa?"}
+  - {de: s7, ate: s10, texto: "{3} Como marca?"}
+  - {de: s10, ate: s12, texto: "O [conserto]"}
+
+camera:
+  - {t: 0, x: 500, y: 560, z: 1.12}
+  - {t: s2, x: 495, y: 575, z: 1.16}
+  - {t: s3, x: 470, y: 590, z: 1.2}
+  - {t: s3+0.7, x: 375, y: 590, z: 1.5}
+  - {t: s5, x: 375, y: 600, z: 1.5}
+  - {t: s5+0.7, x: 441, y: 985, z: 1.25}
+  - {t: s7, x: 441, y: 975, z: 1.25}
+  - {t: s7+0.7, x: 365, y: 720, z: 1.5}
+  - {t: s10, x: 365, y: 715, z: 1.5}
+  - {t: s10+0.5, x: 520, y: 935, z: 1.1}
+  - {t: s12, x: 520, y: 935, z: 1.1}
+
+foco:
+  - {t: 0, caixa: [28, 510, 690, 682], a: 0}
+  - {t: s3+0.3, caixa: [28, 510, 690, 682], a: 0}
+  - {t: s3+0.7, caixa: [28, 510, 690, 682], a: 0.55}
+  - {t: s5, caixa: [28, 510, 690, 682], a: 0.55}
+  - {t: s5+0.6, caixa: [24, 878, 858, 1112], a: 0.55}
+  - {t: s7, caixa: [24, 878, 858, 1112], a: 0.55}
+  - {t: s7+0.6, caixa: [28, 662, 440, 730], a: 0.6}
+  - {t: s10, caixa: [28, 662, 440, 730], a: 0.6}
+  - {t: s10+0.35, caixa: [28, 662, 440, 730], a: 0}
+
+marcas:
+  # gancho: os 2.304 seguidores
+  - {tipo: circulo, alvo: [549, 288, 717, 374], pad: 14, t: 0.35, cor: vermelho, some: s3}
+  # 1. onde fica: a bio inteira sem bairro nem cidade
+  - {tipo: circulo, alvo: [44, 522, 673, 671], pad: 16, t: s3+0.75, cor: vermelho, some: s5}
+  - {tipo: nota, texto: "fica onde?", pos: [600, 470], alinha: centro, t: s4+0.3, some: s5, gira: -4}
+  # 2. quanto custa: destaques sem preço
+  - {tipo: circulo, alvo: [40, 890, 842, 1100], pad: 14, t: s5+0.75, cor: vermelho, some: s7}
+  - {tipo: nota, texto: "cadê o preço?", pos: [441, 1185], alinha: centro, t: s6+0.3, some: s7, gira: -3}
+  # 3. como marca: só pelo direct
+  - {tipo: circulo, alvo: [44, 671, 422, 721], pad: 12, t: s7+0.75, cor: vermelho, some: s10}
+  - {tipo: nota, texto: "sem WhatsApp", pos: [458, 698], alinha: esq, t: s7+1.3, some: s10, gira: -3}
+  # conserto: onde e quanto, como marcar, destaque de preços
+  - {tipo: circulo, alvo: [44, 572, 809, 621], pad: 16, t: s11+0.1, cor: azul, some: s12}
+  - {tipo: circulo, alvo: [44, 671, 603, 721], pad: 12, t: s11+0.8, cor: azul, some: s12}
+  - {tipo: circulo, alvo: [40, 890, 206, 1100], pad: 8, t: s11+1.5, cor: azul, some: s12}
+
+troca:
+  t: s10+0.6
+  dur: 0.9
+  rotulo_de: s10
+  rotulo_ate: s12
+  antes: "Antes"
+  depois: "Depois"
+
+chamada:
+  de: s12
+  titulo: "Toda terça, um perfil de Brasília [na mesa]."
+  botao: seguir
+  avatar: imagens/2026-12-22-perfil-na-mesa-1/avatar-socialmediaj.png
+  descricao: "Perfil na Mesa toda terça"
+  palavra: ""
+  palavra_em: s12+0.45
+  seguindo_em: s13+0.2
+  apoio: "Segue pra ver o próximo."
+  apoio_em: s13

@@ -1,0 +1,110 @@
+# Comércio do DF: "Dia 24 seu cliente vai checar se você abre" (Reel de tela, quarta 23/12, 12h)
+# Gere com: python gerador/reel.py conteudo/2026-12-23-natal-padaria.yml --sem-audio
+# Sem narração: o texto conta a história e o Jhonny põe um áudio em alta no app.
+# Perfil FICTÍCIO (imagens/2026-12-23-natal-padaria/perfil.html -> perfil.png e perfil-depois.png).
+# Pontos: Black Friday vencida no fixado e nenhum horário de fim de ano. Conserto: post fixado com
+# os horários de 24, 25, 31 e 1º, uma linha na bio e o destaque "Fim de ano".
+# Chamada de envio (o plano pede envios): o cartão final mostra o botão Enviar.
+#
+# Tempos: cada fala tem ini/fim (tempo da legenda na tela). Coordenadas: pixels da imagem (1080 x 2679).
+
+slug: 2026-12-23-natal-padaria
+formato: reel
+serie: Comércio do DF
+selo: "Comércio do DF"
+arroba: "@socialmediaj"
+aviso: "Perfil fictício"
+imagem: imagens/2026-12-23-natal-padaria/perfil.png
+imagem_depois: imagens/2026-12-23-natal-padaria/perfil-depois.png
+segura_no_fim: 1.4
+capa: "Seu perfil diz se você [abre dia 24]?"
+capa_em: s2+1.2
+
+legenda: |-
+  Dia 24 tem cliente abrindo o seu perfil para saber se você abre, até que horas e se ainda dá para encomendar a ceia. Se no topo ainda está a Black Friday, ele vai na concorrência.
+
+  Dá tempo de arrumar: um post fixado com os horários de 24, 25, 31 e 1º, uma linha na bio avisando e um destaque "Fim de ano".
+
+  Manda este Reel pro dono do lugar que você mais frequenta.
+
+  É dono? Comenta CHECKLIST que eu te mando as 10 perguntas para conferir o resto do perfil.
+
+  Perfil fictício, criado para o exemplo.
+
+  #comerciodf #padariadf #ceilandia #natal #negociolocal
+
+falas:
+  - {id: s1, ini: 0.0, fim: 2.5, texto: "Dia 24 seu cliente vai checar se você abre.", legenda: ["Dia 24 seu cliente vai checar [se você abre]."]}
+  - {id: s2, ini: 2.6, fim: 4.8, texto: "É isso que ele vai achar no seu perfil?", legenda: ["É isso que ele vai achar [no seu perfil]?"]}
+  - {id: s3, ini: 5.0, fim: 7.1, texto: "No topo, a Black Friday.", legenda: ["No topo, a [Black Friday]."]}
+  - {id: s4, ini: 7.2, fim: 9.4, texto: "Que acabou em novembro.", legenda: ["Que acabou [em novembro]."]}
+  - {id: s5, ini: 9.6, fim: 11.7, texto: "Na bio, só o horário de sempre.", legenda: ["Na bio, só o [horário de sempre]."]}
+  - {id: s6, ini: 11.8, fim: 13.5, texto: "Abre dia 24? E dia 31?", legenda: ["Abre [dia 24]? E [dia 31]?"]}
+  - {id: s7, ini: 13.6, fim: 14.9, texto: "Ninguém sabe.", legenda: ["[Ninguém sabe.]"]}
+  - {id: s8, ini: 15.0, fim: 17.0, texto: "Na dúvida, ele vai na concorrência.", legenda: ["Na dúvida, ele vai [na concorrência]."]}
+  - {id: s9, ini: 17.2, fim: 19.6, texto: "O conserto: 1 post fixado com os horários.", legenda: ["O conserto: [1 post fixado] com os horários."]}
+  - {id: s10, ini: 19.7, fim: 22.2, texto: "E uma linha na bio. Leva 10 minutos.", legenda: ["E uma linha na bio. Leva [10 minutos]."]}
+  - {id: s11, ini: 22.4, fim: 23.8, texto: "Manda pro dono do lugar que você mais frequenta.", legenda: []}
+  - {id: s12, ini: 23.9, fim: 24.9, texto: "Ainda dá tempo até o dia 24.", legenda: []}
+
+titulos:
+  - {de: 0, ate: s3, texto: "Padaria em [Ceilândia]"}
+  - {de: s3, ate: s5, texto: "{1} Promoção vencida"}
+  - {de: s5, ate: s9, texto: "{2} E o feriado?"}
+  - {de: s9, ate: s11, texto: "O [conserto]"}
+
+camera:
+  - {t: 0, x: 540, y: 640, z: 1.0}
+  - {t: s1.fim-0.3, x: 540, y: 660, z: 1.0}
+  - {t: s2+0.4, x: 540, y: 1010, z: 1.04}
+  - {t: s3, x: 480, y: 1150, z: 1.15}
+  - {t: s3+0.7, x: 300, y: 1480, z: 1.8}
+  - {t: s5, x: 300, y: 1480, z: 1.8}
+  - {t: s5+0.7, x: 375, y: 640, z: 1.5}
+  - {t: s8, x: 375, y: 640, z: 1.5}
+  - {t: s8+0.7, x: 540, y: 1000, z: 1.0}
+  - {t: s9, x: 540, y: 1000, z: 1.0}
+  - {t: s9+0.5, x: 300, y: 1480, z: 1.8}
+  - {t: s10, x: 300, y: 1480, z: 1.8}
+  - {t: s10+0.6, x: 400, y: 840, z: 1.35}
+  - {t: s11, x: 400, y: 840, z: 1.35}
+
+foco:
+  - {t: 0, caixa: [0, 1242, 358, 1719], a: 0}
+  - {t: s3+0.3, caixa: [0, 1242, 358, 1719], a: 0}
+  - {t: s3+0.7, caixa: [0, 1242, 358, 1719], a: 0.55}
+  - {t: s5, caixa: [0, 1242, 358, 1719], a: 0.55}
+  - {t: s5+0.6, caixa: [30, 612, 680, 680], a: 0.55}
+  - {t: s8, caixa: [30, 612, 680, 680], a: 0.55}
+  - {t: s8+0.4, caixa: [30, 612, 680, 680], a: 0}
+
+marcas:
+  # 1. Black Friday vencida no fixado
+  - {tipo: circulo, alvo: [49, 1306, 309, 1443], pad: 14, t: s3+0.8, cor: vermelho, some: s5}
+  - {tipo: circulo, alvo: [80, 1603, 278, 1655], pad: 10, t: s4+0.2, cor: vermelho, some: s5}
+  - {tipo: nota, texto: "hoje é 23/12", pos: [420, 1630], alinha: esq, t: s4+0.7, some: s5, gira: -4}
+  # 2. só o horário de sempre
+  - {tipo: circulo, alvo: [44, 621, 664, 671], pad: 14, t: s5+0.75, cor: vermelho, some: s8}
+  - {tipo: nota, texto: "e dia 24? dia 31?", pos: [560, 470], alinha: centro, t: s6+0.2, some: s8, gira: -4}
+  # conserto: horários no fixado, linha da bio, destaque Fim de ano
+  - {tipo: circulo, alvo: [26, 1301, 332, 1590], pad: 12, t: s9+1.5, cor: azul, some: s10+0.4}
+  - {tipo: circulo, alvo: [44, 572, 756, 621], pad: 14, t: s10+0.8, cor: azul, some: s11}
+  - {tipo: circulo, alvo: [40, 890, 206, 1100], pad: 8, t: s10+1.4, cor: azul, some: s11}
+
+troca:
+  t: s9+0.6
+  dur: 0.9
+  rotulo_de: s9
+  rotulo_ate: s11
+  antes: "Antes"
+  depois: "Depois"
+
+chamada:
+  de: s11
+  titulo: "Manda pro dono do lugar que você [mais frequenta]."
+  botao: {texto: "Enviar", feito: "Enviado", nome: "Seu lugar preferido", descricao: "padaria, salão, barbearia...", emoji: "🏪"}
+  palavra: ""
+  palavra_em: s11+0.45
+  seguindo_em: s12+0.2
+  apoio: "Ainda dá tempo até o dia 24."
+  apoio_em: s12
